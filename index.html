@@ -101,6 +101,11 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 .row b{color:var(--ink);font-weight:600;white-space:nowrap;text-align:right}
 .row b small{display:block;color:var(--mute);font-weight:500;font-size:12px}
 .c-liq{color:var(--liq)!important}
+.ein{display:flex;align-items:center;gap:6px}
+.ein .pre{color:var(--mute);font-weight:600}
+.ein input{width:104px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:16px;font-weight:600;text-align:right}
+.ein input:focus{border-color:var(--acc);outline:0}
+.ein button{height:38px;padding:0 12px;border-radius:10px;background:rgba(169,156,246,.14);color:var(--acc);font-weight:700;font-size:13px}
 .rh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 h2{font-size:17px;margin:0;font-weight:700;letter-spacing:-.01em}
 .rules{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:12px 0 10px}
@@ -191,6 +196,7 @@ h2{font-size:17px;margin:0;font-weight:700;letter-spacing:-.01em}
       </div>
       <div class="rows">
         <div class="row"><span>Positionsgröße</span><b id="rSize">—</b></div>
+        <div class="row"><label for="entryIn">Einstieg</label><span class="ein"><span class="pre">$</span><input id="entryIn" inputmode="decimal" autocomplete="off" aria-label="Einstiegspreis"><button id="entryNow" title="Einstieg auf aktuellen Kurs setzen">Jetzt</button></span></div>
         <div class="row"><span>Aktueller Preis</span><b id="rPx">—</b></div>
         <div class="row"><span><i class="dot" style="--c:var(--liq)"></i>Liquidierung</span><b id="rLiq" class="c-liq">—</b></div>
         <div class="row"><span>Abstand</span><b id="rDist">—</b></div>
@@ -242,13 +248,14 @@ const $=id=>document.getElementById(id);
 const LS='perpsdesk.v1',API='https://api.hyperliquid.xyz',WSURL='wss://api.hyperliquid.xyz/ws';
 const FALL={BTC:[40,5],ETH:[25,4],SOL:[20,2],HYPE:[10,2]};
 const IVS={'15m':9e5,'1h':36e5,'4h':144e5,'1d':864e5};
-const DEF={set:{fee:0.045,coins:'BTC, ETH, SOL, HYPE',bal:'',px:{}},rules:{mode:'abstand',slPct:1,riskPct:2,tpR:1.5,tpShare:50,zielR:3},ui:{coin:'BTC',side:'long',lev:{},margin:'',iv:'1h'}};
+const DEF={set:{fee:0.045,coins:'BTC, ETH, SOL, HYPE',bal:'',px:{}},rules:{mode:'abstand',slPct:1,riskPct:2,tpR:1.5,tpShare:50,zielR:3},ui:{coin:'BTC',side:'long',lev:{},margin:'',iv:'1h',entry:{}}};
 let S;
 try{const j=JSON.parse(localStorage.getItem(LS)||'null')||{},js=j.set||{},jr=j.rules||{};
   // nur Rechner-Werte übernehmen – alte Wallet-Daten (Adresse, Key) werden dabei vom Gerät gelöscht
   S={set:{fee:js.fee??DEF.set.fee,coins:js.coins||DEF.set.coins,bal:js.bal??'',px:js.px||{}},
      rules:{mode:jr.mode||'abstand',slPct:jr.slPct??1,riskPct:jr.riskPct??2,tpR:jr.tpR??1.5,tpShare:jr.tpShare??50,zielR:jr.zielR??3},ui:{...DEF.ui,...j.ui}}}
 catch(e){S=JSON.parse(JSON.stringify(DEF))}
+if(!S.ui.entry||typeof S.ui.entry!=='object')S.ui.entry={};
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 save();
 const st={online:false,meta:{},ctx:{},o:{fix:[],warn:[]}};
@@ -273,13 +280,16 @@ async function info(body){
 /* ---------- Rechnung ---------- */
 function price(){const c=S.ui.coin;if(st.online){const x=num(st.ctx[c]?.markPx);if(x>0)return x}return num(S.set.px[c])}
 const balance=()=>{const m=num(S.set.bal);return m>0?m:NaN};
+// Einstieg bleibt fest: einmal vom Kurs übernommen, danach nur per Eingabe oder „Jetzt“ geändert
+function entryPx(){const c=S.ui.coin;let e=num(S.ui.entry[c]);if(!(e>0)){const p=price();if(p>0){e=Core.roundPx(p,M(c).szDec);S.ui.entry[c]=String(e);save()}}return e}
 const lev=()=>{const m=M(S.ui.coin),v=num(S.ui.lev[S.ui.coin]);return Math.max(1,Math.min(m.maxLev,v>0?Math.round(v):Math.min(3,m.maxLev)))};
 function calc(){
   const c=S.ui.coin,m=M(c),R=S.rules,fee=(num(S.set.fee)||0)/100,long=S.ui.side==='long',sd=long?1:-1;
-  const P=price(),L=lev(),mg=num(S.ui.margin),eq=balance();
-  const o={c,m,P,L,mg,long,sd,eq,warn:[],fix:[]};
+  const P=entryPx(),cur=price(),L=lev(),mg=num(S.ui.margin),eq=balance();
+  const o={c,m,P,cur,L,mg,long,sd,eq,warn:[],fix:[]};
   if(!(P>0))return o;
   o.liqDist=Core.liqDist(L,m.maxLev,long);o.liq=Core.roundPx(P*(1-sd*o.liqDist),m.szDec);
+  if(cur>0){o.curDist=sd*(cur-o.liq)/cur;if(o.curDist<=0)o.warn.push('Der aktuelle Kurs liegt schon hinter der Liquidierung dieses Setups – Einstieg mit „Jetzt“ neu setzen.')}
   const riskPct=num(R.riskPct);
   const slFor=Lx=>{
     if(R.mode==='abstand')return num(R.slPct)/100;
@@ -357,9 +367,11 @@ function renderTicket(o){
   const k=L+'/'+m.maxLev;
   if(k!==chipKey){chipKey=k;$('levchips').innerHTML=[...new Set([1,3,5,10,20,m.maxLev].filter(v=>v<=m.maxLev))].map(v=>`<button data-l="${v}" aria-pressed="${v===L}">${v}x</button>`).join('')}
   $('rSize').innerHTML=o.sz>0?`${fUsd(o.N)}<small>${fSz(o.sz,m.szDec)} ${esc(o.c)}</small>`:'—';
-  $('rPx').textContent=fPx(o.P);
+  if(document.activeElement!==$('entryIn'))$('entryIn').value=o.P>0?String(o.P):'';
+  const dv=o.cur>0&&o.P>0?(o.cur/o.P-1)*100:NaN;
+  $('rPx').innerHTML=fPx(o.cur)+(isFinite(dv)&&Math.abs(dv)>=0.005?`<small>${fPct(dv,true)} vs. Einstieg</small>`:'');
   $('rLiq').textContent=o.liq?fPx(o.liq):'—';
-  $('rDist').textContent=o.liqDist?fPct(-o.sd*o.liqDist*100,true):'—';
+  $('rDist').textContent=isFinite(o.curDist)?fPct(-o.sd*o.curDist*100,true):'—';
 }
 function renderRisk(o){
   const R=S.rules;
@@ -377,7 +389,7 @@ function renderRisk(o){
     if(o.ziel)rows.push({n:o.tpShow?'Ziel · Rest':'Ziel',c:'var(--ziel)',p:o.ziel,v:has?`<span class="up">${fUsd(o.gZiel,true)}</span>`:''});
   }
   rows.sort((a,b)=>b.p-a.p);
-  $('lad').innerHTML=rows.length?rows.map(r=>`<div class="lv${r.k?' entry':''}"><span class="n"><i class="dot" style="--c:${r.c}"></i>${r.n}</span><span class="p">${fPx(r.p)}<span class="d">${r.k?'aktuell':fPct((r.p/P-1)*100,true)}</span></span><span class="v">${r.v}</span></div>`).join('')
+  $('lad').innerHTML=rows.length?rows.map(r=>`<div class="lv${r.k?' entry':''}"><span class="n"><i class="dot" style="--c:${r.c}"></i>${r.n}</span><span class="p">${fPx(r.p)}<span class="d">${r.k?'fest':fPct((r.p/P-1)*100,true)}</span></span><span class="v">${r.v}</span></div>`).join('')
     :`<p class="muted">${st.online?'Lade Preis…':'Preis oben manuell eintragen, dann rechnet alles mit.'}</p>`;
   $('buf').hidden=!(o.buf>0);
   if(o.buf>0){const bi=$('bufBar');bi.style.width=Math.min(100,o.buf*100)+'%';bi.style.background=o.buf>=0.9?'var(--short)':o.buf>=0.6?'var(--liq)':'var(--long)';$('bufTxt').textContent=`SL bei ${Math.round(o.buf*100)} % des Wegs`}
@@ -391,7 +403,7 @@ function renderRisk(o){
 let lineKey='';
 function renderLines(o){
   if(!series)return;
-  const k=[o.c,S.ui.side,o.L,S.ui.margin,S.rules.mode,S.rules.slPct,S.rules.tpR,S.rules.tpShare,S.rules.zielR].join('|');
+  const k=[o.c,o.P,S.ui.side,o.L,S.ui.margin,S.rules.mode,S.rules.slPct,S.rules.tpR,S.rules.tpShare,S.rules.zielR].join('|');
   if(k!==lineKey){lineKey=k;chart.priceScale('right').applyOptions({autoScale:true})}
   const set=(k,p)=>lines[k].applyOptions(p>0?{price:p,lineVisible:true,axisLabelVisible:true}:{lineVisible:false,axisLabelVisible:false});
   set('entry',o.P);set('liq',o.liq);set('sl',o.sl);set('tp',o.tpShow?o.tp:0);set('ziel',o.ziel);
@@ -424,10 +436,10 @@ function initChart(){
     rightPriceScale:{borderVisible:false,scaleMargins:{top:0.12,bottom:0.08}},
     timeScale:{borderVisible:false,timeVisible:true,secondsVisible:false,rightOffset:4},
     crosshair:{vertLine:{color:'rgba(169,156,246,0.35)',labelBackgroundColor:'#2c2747'},horzLine:{color:'rgba(169,156,246,0.35)',labelBackgroundColor:'#2c2747'}}});
-  series=chart.addCandlestickSeries({upColor:'#2fd393',downColor:'#ff5d6e',borderVisible:false,wickUpColor:'#2fd393',wickDownColor:'#ff5d6e',priceLineVisible:false,lastValueVisible:false,
+  series=chart.addCandlestickSeries({upColor:'#2fd393',downColor:'#ff5d6e',borderVisible:false,wickUpColor:'#2fd393',wickDownColor:'#ff5d6e',priceLineVisible:true,priceLineColor:'rgba(238,240,243,0.35)',priceLineStyle:1,lastValueVisible:true,
     autoscaleInfoProvider:orig=>{const r=orig(),o=st.o;if(!r||!(o&&o.P>0))return r;const lv=[o.sl,o.tpShow?o.tp:0,o.ziel].filter(x=>x>0&&Math.abs(x/o.P-1)<0.15);if(o.liq&&o.liqDist<0.08)lv.push(o.liq);for(const x of lv){r.priceRange.minValue=Math.min(r.priceRange.minValue,x);r.priceRange.maxValue=Math.max(r.priceRange.maxValue,x)}return r}});
   const mk=(k,color,title,style)=>lines[k]=series.createPriceLine({price:0,color,lineWidth:1,lineStyle:style,axisLabelVisible:false,lineVisible:false,title});
-  mk('entry','#eef0f3','Entry',2);mk('ziel','#58c8f0','Ziel',0);mk('tp','#2fd393','TP',0);mk('sl','#ff5d6e','SL',0);mk('liq','#ff9447','Liq',2);
+  mk('entry','#eef0f3','Entry',0);mk('ziel','#58c8f0','Ziel',0);mk('tp','#2fd393','TP',0);mk('sl','#ff5d6e','SL',0);mk('liq','#ff9447','Liq',2);
   try{series.attachPrimitive(zones)}catch(e){}
 }
 function chartMsg(t){$('chartEmpty').hidden=!t;$('chartMsg').textContent=t||''}
@@ -476,6 +488,8 @@ $('levchips').onclick=e=>{const b=e.target.closest('button');if(b)setLev(+b.data
 $('slmode').onclick=e=>{const b=e.target.closest('button');if(b){S.rules.mode=b.dataset.m;save();update()}};
 for(const k of ['slPct','riskPct','tpR','tpShare','zielR'])$(k).oninput=e=>{if(e.target.readOnly)return;const v=num(e.target.value);if(v>=0){S.rules[k]=k==='tpShare'?Math.min(100,v):v;save();schedule()}};
 $('warn').onclick=e=>{const b=e.target.closest('[data-fix]');if(b)st.o.fix[+b.dataset.fix]?.f()};
+$('entryIn').oninput=e=>{const v=e.target.value.replace(/[^\d.,]/g,'');if(v!==e.target.value)e.target.value=v;S.ui.entry[S.ui.coin]=v;save();schedule()};
+$('entryNow').onclick=()=>{const p=price();if(p>0){S.ui.entry[S.ui.coin]=String(Core.roundPx(p,M(S.ui.coin).szDec));save();update()}};
 $('manualPx').oninput=e=>{S.set.px[S.ui.coin]=e.target.value;save();$('px').textContent=fPx(price());schedule()};
 $('stat').onclick=()=>{if(!st.online)connect()};
 $('openSet').onclick=openSheet;
