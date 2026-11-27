@@ -138,6 +138,39 @@ h2{font-size:17px;margin:0;font-weight:700;letter-spacing:-.01em}
 .fixes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .fixes button{height:38px;padding:0 14px;border-radius:999px;background:rgba(255,148,71,.18);color:#ffd8bb;font-weight:700;font-size:13.5px}
 .muted{color:var(--mute);font-size:14px;margin:6px 0}
+.gowrap{position:sticky;bottom:0;padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin:-4px 0;background:linear-gradient(to top,var(--bg) 62%,rgba(8,9,11,0));z-index:5}
+.go{width:100%;min-height:58px;border-radius:18px;font-size:16px;font-weight:800;background:var(--card2);color:var(--mute);padding:8px 16px;line-height:1.25}
+.go small{display:block;font-size:12px;font-weight:600;opacity:.78;margin-top:2px}
+.go.long{background:var(--long);color:#03150d}.go.short{background:var(--short);color:#1d0408}
+.lnk{font-size:13px;font-weight:700;color:var(--acc);padding:6px 0}
+.preset{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:-4px 0 12px;font-size:13.5px;color:var(--mute)}
+.preset input{width:110px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--card2);padding:0 10px;font-size:16px}
+.preset button{height:38px;padding:0 14px;border-radius:10px;background:var(--short);color:#1d0408;font-weight:700;font-size:13.5px}
+.pstats{margin:0 0 6px}
+.pp{padding:14px 0;border-top:1px solid var(--line)}
+.pt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
+.tag.long{background:rgba(47,211,147,.12);color:var(--long)}.tag.short{background:rgba(255,93,110,.12);color:var(--short)}
+.stt{font-size:12px;font-weight:700;color:var(--acc)}
+.pnl{margin-left:auto;font-weight:700;white-space:nowrap}
+.pg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 8px;font-size:12px;color:var(--mute)}
+.pg b{display:block;color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap}
+@media(max-width:420px){.pg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.po{font-size:12.5px;color:var(--soft);display:flex;flex-wrap:wrap;gap:6px}
+.po span{display:inline-flex;align-items:center;background:var(--card2);padding:4px 9px;border-radius:8px}
+.po .dot{width:6px;height:6px;margin-right:6px}
+.po span.done{text-decoration:line-through;color:var(--mute)}
+.pa{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:10px}
+.pa button{height:44px;border-radius:12px;background:var(--card2);font-weight:700;font-size:14px}
+.pa button.del{color:var(--short)}
+.pa button.arm{background:var(--short);color:#1d0408}
+details.hist{margin-top:10px;border-top:1px solid var(--line);padding-top:12px}
+details.hist summary{cursor:pointer;font-size:14px;font-weight:700;color:var(--soft)}
+details.hist summary span{color:var(--mute);font-weight:600}
+.hr{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}
+.hr small{display:block;font-size:12px;color:var(--mute)}
+.hr>b{white-space:nowrap}
+.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:40;background:#1d2026;color:var(--ink);padding:11px 16px;border-radius:14px;font-size:14px;width:max-content;max-width:min(92vw,460px);box-shadow:0 8px 30px rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.06)}
 .foot{font-size:12px;color:var(--dim);text-align:center;margin:2px 0 0;line-height:1.5}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:20;opacity:0;pointer-events:none;transition:opacity .25s}
 .scrim.on{opacity:1;pointer-events:auto}
@@ -222,6 +255,19 @@ h2{font-size:17px;margin:0;font-weight:700;letter-spacing:-.01em}
       </div>
       <div class="warn" id="warn" hidden></div>
     </section>
+    <div class="gowrap"><button class="go" id="go">—</button></div>
+
+    <section class="card paper">
+      <div class="rh"><h2>Paper-Trading</h2><button class="lnk" id="pResetBtn">Zurücksetzen</button></div>
+      <div class="preset" id="pReset" hidden><label for="pStart">Startkapital $</label><input id="pStart" inputmode="decimal" autocomplete="off"><button id="pResetGo">Neu starten</button></div>
+      <div class="sum pstats">
+        <div><small>Verfügbar</small><b id="pBal">—</b></div>
+        <div><small>Equity</small><b id="pEq">—</b><em>inkl. offener PnL</em></div>
+        <div><small>Ergebnis</small><b id="pRes">—</b><em id="pResP"></em></div>
+      </div>
+      <div id="pList"></div>
+      <details class="hist"><summary>Verlauf · <span id="pHistN"></span></summary><div id="pHist"></div><button class="lnk" id="pHistClear">Verlauf leeren</button></details>
+    </section>
     <p class="foot">Kurse &amp; Chart: Hyperliquid-API · Liquidierung nach Hyperliquid-Formel für isolated margin (wie Phantom) · R = Abstand Einstieg → SL · keine Anlageberatung</p>
   </div>
 </main>
@@ -233,6 +279,7 @@ h2{font-size:17px;margin:0;font-weight:700;letter-spacing:-.01em}
   <label class="f"><span>Gebühr pro Seite in % (für Verlust &amp; Gewinn)</span><input id="fFee" inputmode="decimal"></label>
 </section>
 
+<div class="toast" id="toast" role="status" hidden></div>
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
 <script>
 {
@@ -254,15 +301,17 @@ let j0={};
 try{const j=j0=JSON.parse(localStorage.getItem(LS)||'null')||{},js=j.set||{},jr=j.rules||{};
   // nur Rechner-Werte übernehmen – alte Wallet-Daten (Adresse, Key) werden dabei vom Gerät gelöscht
   S={set:{fee:js.fee??DEF.set.fee,coins:js.coins||DEF.set.coins,bal:js.bal??'',px:js.px||{}},
-     rules:{mode:jr.mode||'abstand',slPct:jr.slPct??1,riskPct:jr.riskPct??2,tpR:jr.tpR??1.5,tpShare:jr.tpShare??50,zielR:jr.zielR??3},ui:{...DEF.ui,...j.ui}}}
+     rules:{mode:jr.mode||'abstand',slPct:jr.slPct??1,riskPct:jr.riskPct??2,tpR:jr.tpR??1.5,tpShare:jr.tpShare??50,zielR:jr.zielR??3},ui:{...DEF.ui,...j.ui},paper:j.paper}}
 catch(e){S=JSON.parse(JSON.stringify(DEF))}
 if(!S.ui.entry||typeof S.ui.entry!=='object')S.ui.entry={};
 // Update: NEAR, ZEC, TAO in gespeicherte Coin-Liste aufnehmen (einmalig)
 if(!(j0.v>=2)){const have=String(S.set.coins).toUpperCase().split(/[\s,;]+/);const add=['NEAR','ZEC','TAO'].filter(c=>!have.includes(c));if(add.length)S.set.coins=String(S.set.coins).replace(/[\s,;]+$/,'')+', '+add.join(', ')}
 S.v=2;
+if(!S.paper||!Array.isArray(S.paper.pos)){const b=parseFloat(String(S.set.bal).replace(',','.'))>0?parseFloat(String(S.set.bal).replace(',','.')):1000;S.paper={start:b,bal:b,pos:[],hist:[]}}
+if(!Array.isArray(S.paper.hist))S.paper.hist=[];
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 save();
-const st={online:false,meta:{},ctx:{},o:{fix:[],warn:[]}};
+const st={online:false,meta:{},ctx:{},mids:{},o:{fix:[],warn:[]}};
 const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:NaN};
 const coinList=()=>{const l=String(S.set.coins).split(/[\s,;]+/).map(s=>s.trim().toUpperCase()).filter(Boolean);return l.length?l:['BTC']};
 const M=c=>st.meta[c]||(FALL[c]?{maxLev:FALL[c][0],szDec:FALL[c][1],est:true}:{maxLev:20,szDec:3,est:true});
@@ -415,8 +464,125 @@ function renderLines(o){
 }
 let raf=0;
 function schedule(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;update()})}
-function update(){const o=calc();st.o=o;renderTicket(o);renderRisk(o);renderLines(o)}
-function renderAll(){renderCoins();renderIvs();setStatus();renderQuote();update()}
+function update(){const o=calc();st.o=o;renderTicket(o);renderRisk(o);renderLines(o);renderGo(o)}
+function renderAll(){renderCoins();renderIvs();setStatus();renderQuote();update();renderPaper();renderPosLine()}
+/* ---------- Paper-Trading ---------- */
+// Positionen laufen mit Live-Kursen (allMids). War die App zu, werden 1-Minuten-Kerzen nachgespielt (ungünstige Seite zuerst).
+let armed={id:null,act:null},pDirty=0,pRaf=0,catching=false;
+const savePaper=()=>{pDirty=0;save()};
+function curPx(c){if(st.online){const x=num(st.mids[c]);if(x>0)return x;const y=num(st.ctx[c]?.markPx);return y>0?y:NaN}return num(S.set.px[c])}
+const locked=()=>S.paper.pos.reduce((a,p)=>a+(p.status==='pending'?p.margin:p.margin*p.rem/p.sz),0);
+const pAvail=()=>S.paper.bal-locked();
+const uPnl=p=>{if(p.status!=='open')return 0;const x=curPx(p.coin);return x>0?(p.side==='long'?1:-1)*(x-p.entry)*p.rem:0};
+const isMarket=o=>o.cur>0&&o.P>0&&Math.abs(o.cur/o.P-1)<0.0005;
+function pnlPart(p,q,px){return (p.side==='long'?1:-1)*(px-p.entry)*q-p.fee*q*(p.entry+px)}
+function book(p,r){p.realized+=r;S.paper.bal+=r}
+function finish(p,px,reason,ts,ev){
+  const q=p.rem,r=reason==='Liquidiert'?-(p.margin*q/p.sz)-p.fee*q*p.entry:pnlPart(p,q,px);
+  book(p,r);p.rem=0;p.status='closed';
+  S.paper.hist.unshift({coin:p.coin,side:p.side,lev:p.lev,entry:p.entry,exit:px,reason,pnl:p.realized,margin:p.margin,t:ts});
+  S.paper.hist=S.paper.hist.slice(0,50);
+  ev.push(`${p.coin} ${p.side==='long'?'Long':'Short'}: ${reason} bei ${fPx(px)} · ${fUsd(p.realized,true)}`);
+}
+// hi/lo = Kursspanne seit dem letzten Check; true = etwas ist passiert
+function step(p,hi,lo,ts,ev){
+  if(p.status==='pending'){if(lo<=p.entry&&hi>=p.entry){p.status='open';p.filled=ts;ev.push(`${p.coin} Limit gefüllt bei ${fPx(p.entry)}`);return true}return false}
+  if(p.status!=='open')return false;
+  const L=p.side==='long',adv=L?lo:hi,fav=L?hi:lo,hitAdv=x=>L?adv<=x:adv>=x,hitFav=x=>L?fav>=x:fav<=x;
+  if(hitAdv(p.liq)){finish(p,p.liq,'Liquidiert',ts,ev);return true}
+  if(hitAdv(p.sl)){finish(p,p.sl,'Stop Loss',ts,ev);return true}
+  let ch=false;
+  if(p.tpSz>0&&!p.tpDone&&hitFav(p.tp)){const q=Math.min(p.tpSz,p.rem);book(p,pnlPart(p,q,p.tp));p.rem=Core.floorSz(p.rem-q,8);p.tpDone=true;ch=true;ev.push(`${p.coin}: Take Profit (${p.tpShare}%) bei ${fPx(p.tp)} · ${fUsd(p.realized,true)}`);if(!(p.rem>0)){p.status='closed';finish(p,p.tp,'Take Profit',ts,[]);return true}}
+  if(hitFav(p.ziel)){finish(p,p.ziel,'Ziel',ts,ev);return true}
+  return ch;
+}
+function tickAll(){
+  if(catching)return;
+  const now=Date.now(),ev=[];let ch=false;
+  for(const p of S.paper.pos){
+    if(p.status==='closed')continue;
+    const x=curPx(p.coin);if(!(x>0))continue;
+    if(st.online&&now-(p.lastTs||0)>90000){catchUp();continue}
+    const prev=p.lastPx>0?p.lastPx:x;
+    if(step(p,Math.max(prev,x),Math.min(prev,x),now,ev))ch=true;
+    p.lastPx=x;p.lastTs=now;
+  }
+  if(ch){S.paper.pos=S.paper.pos.filter(p=>p.status!=='closed');savePaper()}else if(!pDirty)pDirty=setTimeout(savePaper,5000);
+  if(ev.length)toast(ev.join(' · '));
+  schedPaper();
+}
+async function catchUp(){
+  if(!st.online||catching)return;
+  const act=S.paper.pos.filter(p=>p.status!=='closed');if(!act.length)return;
+  catching=true;const ev=[],now=Date.now();
+  for(const c of [...new Set(act.map(p=>p.coin))]){
+    const ps=act.filter(p=>p.coin===c),from=Math.min(...ps.map(p=>p.lastTs||p.created));
+    if(now-from<90000)continue;
+    try{
+      const ks=await info({type:'candleSnapshot',req:{coin:c,interval:'1m',startTime:from-60000,endTime:now}});
+      for(const k of ks||[])for(const p of ps)if(p.status!=='closed'&&k.T>(p.lastTs||0)){step(p,+k.h,+k.l,k.T,ev);p.lastTs=k.T;p.lastPx=+k.c}
+    }catch(e){for(const p of ps)p.lastTs=now}
+  }
+  S.paper.pos=S.paper.pos.filter(p=>p.status!=='closed');catching=false;savePaper();
+  if(ev.length)toast('Während die App zu war: '+ev.join(' · '));
+  schedPaper();
+}
+function openPaper(o){
+  const mk=isMarket(o),fill=mk?o.cur:o.P,now=Date.now();
+  const sz=Core.floorSz(o.mg*o.L/fill,o.m.szDec);if(!(sz>0))return toast('Menge zu klein für diesen Coin.');
+  const liq=mk?Core.roundPx(fill*(1-o.sd*o.liqDist),o.m.szDec):o.liq;
+  const tpSz=o.tpShow?Math.min(sz,Core.floorSz(sz*Math.min(100,num(S.rules.tpShare))/100,o.m.szDec)):0;
+  S.paper.pos.unshift({id:now.toString(36)+Math.random().toString(36).slice(2,6),coin:o.c,side:o.long?'long':'short',lev:o.L,margin:o.mg,sz,rem:sz,entry:fill,
+    sl:o.sl,tp:o.tp,tpSz,tpShare:num(S.rules.tpShare),ziel:o.ziel,liq,fee:(num(S.set.fee)||0)/100,status:mk?'open':'pending',created:now,filled:mk?now:null,lastPx:o.cur>0?o.cur:fill,lastTs:now,realized:0,tpDone:false});
+  savePaper();toast(mk?`Paper-${o.long?'Long':'Short'} ${o.c} eröffnet bei ${fPx(fill)}`:`Limit gesetzt: ${o.c} ${o.long?'Long':'Short'} bei ${fPx(fill)}`);
+  renderAll();
+}
+function closePaper(id){
+  const p=S.paper.pos.find(x=>x.id===id);if(!p)return;
+  if(p.status==='pending')return delPaper(id);
+  const x=curPx(p.coin);if(!(x>0))return toast('Kein aktueller Kurs für '+p.coin);
+  finish(p,x,'Manuell geschlossen',Date.now(),[]);S.paper.pos=S.paper.pos.filter(q=>q.id!==id);savePaper();
+  toast(`${p.coin} geschlossen bei ${fPx(x)} · ${fUsd(p.realized,true)}`);renderAll();
+}
+function delPaper(id){
+  const p=S.paper.pos.find(x=>x.id===id);if(!p)return;
+  S.paper.bal-=p.realized;S.paper.pos=S.paper.pos.filter(q=>q.id!==id);savePaper();
+  toast(`${p.coin}-Position gelöscht – zählt nicht ins Ergebnis`);renderAll();
+}
+function schedPaper(){if(!pRaf)pRaf=requestAnimationFrame(()=>{pRaf=0;renderPaper();renderGo(st.o);renderPosLine()})}
+function renderPaper(){
+  const P=S.paper,eq=P.bal+P.pos.reduce((a,p)=>a+uPnl(p),0),res=eq-P.start;
+  $('pBal').textContent=fUsd(pAvail());$('pEq').textContent=fUsd(eq);
+  $('pRes').textContent=fUsd(res,true);$('pRes').className=res>=0?'up':'dn';$('pResP').textContent=P.start>0?fPct(res/P.start*100,true)+' seit Start':'';
+  $('pList').innerHTML=P.pos.length?P.pos.map(p=>{
+    const L=p.side==='long',x=curPx(p.coin),u=uPnl(p),tot=p.realized+u,roe=tot/p.margin*100,pend=p.status==='pending';
+    const btn=(act,txt,arm,cls)=>`<button data-act="${act}" data-id="${esc(p.id)}" class="${cls||''}${armed.id===p.id&&armed.act===act?' arm':''}">${armed.id===p.id&&armed.act===act?arm:txt}</button>`;
+    return `<div class="pp"><div class="pt"><b>${esc(p.coin)}</b><span class="tag ${L?'long':'short'}">${L?'Long':'Short'} ${esc(p.lev)}x</span>${pend?'<span class="stt">Limit wartet</span>':p.tpDone?'<span class="stt">TP erreicht</span>':''}<span class="pnl ${pend?'':tot>=0?'up':'dn'}">${pend?'—':fUsd(tot,true)+' · '+fPct(roe,true)}</span></div>
+      <div class="pg"><span>Einstieg<b>${fPx(p.entry)}</b></span><span>Kurs<b>${fPx(x)}</b></span><span>Margin<b>${fUsd(p.margin)}</b></span><span>Liq.<b class="c-liq">${fPx(p.liq)}</b></span></div>
+      <div class="po"><span><i class="dot" style="--c:var(--short)"></i>SL ${fPx(p.sl)}</span>${p.tpSz>0?`<span${p.tpDone?' class="done"':''}><i class="dot" style="--c:var(--long)"></i>TP ${fPx(p.tp)}</span>`:''}<span><i class="dot" style="--c:var(--ziel)"></i>Ziel ${fPx(p.ziel)}</span></div>
+      <div class="pa">${pend?btn('del','Limit löschen','Wirklich löschen?','del'):btn('close','Schließen','Zum Kurs schließen?')+btn('del','Löschen','Wirklich löschen?','del')}</div></div>`}).join('')
+    :'<p class="muted">Keine offenen Paper-Positionen. Setup oben einstellen und unten auf „Paper-Long“ oder „Paper-Short“ tippen.</p>';
+  const h=P.hist,wins=h.filter(t=>t.pnl>0).length;
+  $('pHistN').textContent=h.length?`${h.length} Trades · ${Math.round(wins/h.length*100)} % Treffer · ${fUsd(h.reduce((a,t)=>a+t.pnl,0),true)}`:'noch leer';
+  $('pHist').innerHTML=h.map(t=>`<div class="hr"><span><b>${esc(t.coin)}</b> ${t.side==='long'?'Long':'Short'} ${esc(t.lev)}x · ${esc(t.reason)}<small>${new Date(t.t).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})} · ${fPx(t.entry)} → ${fPx(t.exit)}</small></span><b class="${t.pnl>=0?'up':'dn'}">${fUsd(t.pnl,true)}</b></div>`).join('');
+  $('pHistClear').hidden=!h.length;
+}
+function renderPosLine(){
+  if(!series)return;const p=S.paper.pos.find(x=>x.coin===S.ui.coin);
+  lines.pos.applyOptions(p?{price:p.entry,lineVisible:true,axisLabelVisible:true,title:p.status==='pending'?'Limit':'Paper'}:{lineVisible:false,axisLabelVisible:false});
+}
+function renderGo(o){
+  const g=$('go');if(!g||!o)return;let cls='',t,sub='',dis=false;const av=pAvail();
+  if(!(o.P>0)){t='Preis fehlt';dis=true}
+  else if(!(o.mg>0)){t='Menge eingeben';sub='für einen Paper-Trade';dis=true}
+  else if(!(o.sl>0)){t='Stop Loss fehlt';dis=true}
+  else if(o.mg>av+1e-9){t='Paper-Guthaben reicht nicht';sub='verfügbar '+fUsd(av);dis=true}
+  else{const mk=isMarket(o);cls=o.long?'long':'short';t=`Paper-${o.long?'Long':'Short'} · ${fUsd(o.N)}`;sub=mk?`zum Kurs · ${o.L}x · SL${o.tpShow?', TP':''} und Ziel laufen automatisch`:`Limit bei ${fPx(o.P)} · füllt, sobald der Kurs ihn erreicht`}
+  g.className='go '+cls;g.disabled=dis;g.innerHTML=esc(t)+(sub?`<small>${esc(sub)}</small>`:'');
+}
+let toastT=0;
+function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,6000)}
+
 
 /* ---------- Chart ---------- */
 // Zonen hinter den Kerzen: Gewinn (Entry → Ziel) grün, Risiko (Entry → SL) rot, nach rechts kräftiger
@@ -443,7 +609,7 @@ function initChart(){
   series=chart.addCandlestickSeries({upColor:'#2fd393',downColor:'#ff5d6e',borderVisible:false,wickUpColor:'#2fd393',wickDownColor:'#ff5d6e',priceLineVisible:true,priceLineColor:'rgba(238,240,243,0.35)',priceLineStyle:1,lastValueVisible:true,
     autoscaleInfoProvider:orig=>{const r=orig(),o=st.o;if(!r||!(o&&o.P>0))return r;const lv=[o.sl,o.tpShow?o.tp:0,o.ziel].filter(x=>x>0&&Math.abs(x/o.P-1)<0.15);if(o.liq&&o.liqDist<0.08)lv.push(o.liq);for(const x of lv){r.priceRange.minValue=Math.min(r.priceRange.minValue,x);r.priceRange.maxValue=Math.max(r.priceRange.maxValue,x)}return r}});
   const mk=(k,color,title,style)=>lines[k]=series.createPriceLine({price:0,color,lineWidth:1,lineStyle:style,axisLabelVisible:false,lineVisible:false,title});
-  mk('entry','#eef0f3','Entry',0);mk('ziel','#58c8f0','Ziel',0);mk('tp','#2fd393','TP',0);mk('sl','#ff5d6e','SL',0);mk('liq','#ff9447','Liq',2);
+  mk('pos','#a99cf6','Paper',2);mk('entry','#eef0f3','Entry',0);mk('ziel','#58c8f0','Ziel',0);mk('tp','#2fd393','TP',0);mk('sl','#ff5d6e','SL',0);mk('liq','#ff9447','Liq',2);
   try{series.attachPrimitive(zones)}catch(e){}
 }
 function chartMsg(t){$('chartEmpty').hidden=!t;$('chartMsg').textContent=t||''}
@@ -468,10 +634,11 @@ function wsSub(){for(const s of subs)send({method:'unsubscribe',subscription:s})
 function wsConnect(){
   if(!st.online||ws)return;
   let me;try{me=ws=new WebSocket(WSURL)}catch(e){ws=null;return}
-  me.onopen=()=>{subs=[];wsSub();wsPing=setInterval(()=>send({method:'ping'}),45000);if(wsOpened)loadCandles();wsOpened=true;setStatus()};
+  me.onopen=()=>{subs=[];wsSub();send({method:'subscribe',subscription:{type:'allMids'}});wsPing=setInterval(()=>send({method:'ping'}),45000);if(wsOpened)loadCandles();wsOpened=true;setStatus()};
   me.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}const d=m.data;if(!d)return;
     if(m.channel==='candle'){if(d.s===S.ui.coin&&d.i===S.ui.iv&&series)try{series.update(bar(d))}catch(_){}}
-    else if(m.channel==='activeAssetCtx'){st.ctx[d.coin]=d.ctx;if(d.coin===S.ui.coin){renderQuote();schedule()}}};
+    else if(m.channel==='activeAssetCtx'){st.ctx[d.coin]=d.ctx;if(d.coin===S.ui.coin){renderQuote();schedule()}}
+    else if(m.channel==='allMids'&&d.mids){st.mids=d.mids;if(S.paper.pos.length&&Date.now()-(st.lastTick||0)>400){st.lastTick=Date.now();tickAll()}}};
   me.onclose=()=>{clearInterval(wsPing);if(ws===me){ws=null;setStatus();setTimeout(wsConnect,3000)}};
 }
 
@@ -494,7 +661,14 @@ for(const k of ['slPct','riskPct','tpR','tpShare','zielR'])$(k).oninput=e=>{if(e
 $('warn').onclick=e=>{const b=e.target.closest('[data-fix]');if(b)st.o.fix[+b.dataset.fix]?.f()};
 $('entryIn').oninput=e=>{const v=e.target.value.replace(/[^\d.,]/g,'');if(v!==e.target.value)e.target.value=v;S.ui.entry[S.ui.coin]=v;save();schedule()};
 $('entryNow').onclick=()=>{const p=price();if(p>0){S.ui.entry[S.ui.coin]=String(Core.roundPx(p,M(S.ui.coin).szDec));save();update()}};
-$('manualPx').oninput=e=>{S.set.px[S.ui.coin]=e.target.value;save();$('px').textContent=fPx(price());schedule()};
+$('manualPx').oninput=e=>{S.set.px[S.ui.coin]=e.target.value;save();$('px').textContent=fPx(price());schedule();tickAll()};
+$('go').onclick=()=>{const o=st.o;if(o&&!$('go').disabled)openPaper(o)};
+$('pList').onclick=e=>{const b=e.target.closest('button[data-act]');if(!b)return;const id=b.dataset.id,act=b.dataset.act;
+  if(armed.id===id&&armed.act===act){armed={id:null,act:null};act==='close'?closePaper(id):delPaper(id);return}
+  armed={id,act};renderPaper();setTimeout(()=>{if(armed.id===id&&armed.act===act){armed={id:null,act:null};renderPaper()}},4000)};
+$('pResetBtn').onclick=()=>{const r=$('pReset');r.hidden=!r.hidden;if(!r.hidden)$('pStart').value=S.paper.start};
+$('pResetGo').onclick=()=>{const v=num($('pStart').value);if(!(v>0))return toast('Bitte ein Startkapital eingeben.');S.paper={start:v,bal:v,pos:[],hist:[]};savePaper();$('pReset').hidden=true;toast('Paper-Konto neu gestartet mit '+fUsd(v));renderAll()};
+$('pHistClear').onclick=()=>{S.paper.hist=[];savePaper();renderPaper()};
 $('stat').onclick=()=>{if(!st.online)connect()};
 $('openSet').onclick=openSheet;
 $('scrim').onclick=closeSheet;
@@ -505,7 +679,8 @@ $('setSave').onclick=()=>{
   if(!coinList().includes(S.ui.coin))S.ui.coin=coinList()[0];
   save();closeSheet();renderAll();applyPriceFormat();if(st.online){loadCandles();wsSub()}
 };
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&st.online){if(ws)loadCandles();else wsConnect()}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){savePaper();return}if(st.online){catchUp();if(ws)loadCandles();else wsConnect()}});
+setInterval(()=>{if(S.paper.pos.length&&!document.hidden)schedPaper()},2000);
 setInterval(async()=>{if(!st.online||document.hidden)return;try{const [mt,cx]=await info({type:'metaAndAssetCtxs'});mt.universe.forEach((u,i)=>{if(u.name!==S.ui.coin)st.ctx[u.name]=cx[i]})}catch(e){}},30000);
 
 /* ---------- Start ---------- */
@@ -517,7 +692,7 @@ async function connect(){
     st.online=true;
   }catch(e){st.online=false}
   renderAll();applyPriceFormat();
-  if(st.online){chartMsg('');loadCandles();wsConnect()}
+  if(st.online){chartMsg('');loadCandles();wsConnect();catchUp()}
   else chartMsg(series?'Kein Live-Chart: Hyperliquid ist von hier aus nicht erreichbar. Der Rechner funktioniert trotzdem – Preis oben eintragen.':'Offline – Preis oben eintragen, der Rechner funktioniert trotzdem.');
 }
 initChart();renderAll();connect();
