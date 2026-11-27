@@ -248,14 +248,18 @@ const $=id=>document.getElementById(id);
 const LS='perpsdesk.v1',API='https://api.hyperliquid.xyz',WSURL='wss://api.hyperliquid.xyz/ws';
 const FALL={BTC:[40,5],ETH:[25,4],SOL:[20,2],HYPE:[10,2]};
 const IVS={'15m':9e5,'1h':36e5,'4h':144e5,'1d':864e5};
-const DEF={set:{fee:0.045,coins:'BTC, ETH, SOL, HYPE',bal:'',px:{}},rules:{mode:'abstand',slPct:1,riskPct:2,tpR:1.5,tpShare:50,zielR:3},ui:{coin:'BTC',side:'long',lev:{},margin:'',iv:'1h',entry:{}}};
+const DEF={set:{fee:0.045,coins:'BTC, ETH, SOL, HYPE, NEAR, ZEC, TAO',bal:'',px:{}},rules:{mode:'abstand',slPct:1,riskPct:2,tpR:1.5,tpShare:50,zielR:3},ui:{coin:'BTC',side:'long',lev:{},margin:'',iv:'1h',entry:{}}};
 let S;
-try{const j=JSON.parse(localStorage.getItem(LS)||'null')||{},js=j.set||{},jr=j.rules||{};
+let j0={};
+try{const j=j0=JSON.parse(localStorage.getItem(LS)||'null')||{},js=j.set||{},jr=j.rules||{};
   // nur Rechner-Werte übernehmen – alte Wallet-Daten (Adresse, Key) werden dabei vom Gerät gelöscht
   S={set:{fee:js.fee??DEF.set.fee,coins:js.coins||DEF.set.coins,bal:js.bal??'',px:js.px||{}},
      rules:{mode:jr.mode||'abstand',slPct:jr.slPct??1,riskPct:jr.riskPct??2,tpR:jr.tpR??1.5,tpShare:jr.tpShare??50,zielR:jr.zielR??3},ui:{...DEF.ui,...j.ui}}}
 catch(e){S=JSON.parse(JSON.stringify(DEF))}
 if(!S.ui.entry||typeof S.ui.entry!=='object')S.ui.entry={};
+// Update: NEAR, ZEC, TAO in gespeicherte Coin-Liste aufnehmen (einmalig)
+if(!(j0.v>=2)){const have=String(S.set.coins).toUpperCase().split(/[\s,;]+/);const add=['NEAR','ZEC','TAO'].filter(c=>!have.includes(c));if(add.length)S.set.coins=String(S.set.coins).replace(/[\s,;]+$/,'')+', '+add.join(', ')}
+S.v=2;
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
 save();
 const st={online:false,meta:{},ctx:{},o:{fix:[],warn:[]}};
@@ -335,7 +339,7 @@ function calc(){
 }
 
 /* ---------- Rendering ---------- */
-function renderCoins(){$('coins').innerHTML=coinList().map(c=>`<button class="coin" data-c="${esc(c)}" aria-pressed="${c===S.ui.coin}">${esc(c)}</button>`).join('')}
+function renderCoins(){$('coins').innerHTML=coinList().map(c=>`<button class="coin" data-c="${esc(c)}" aria-pressed="${c===S.ui.coin}">${esc(c)}</button>`).join('');const a=$('coins').querySelector('[aria-pressed=true]');if(a)$('coins').scrollLeft=Math.max(0,a.offsetLeft-$('coins').clientWidth/2+a.offsetWidth/2)}
 function renderIvs(){document.querySelectorAll('#ivs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.iv===S.ui.iv))}
 function setStatus(){
   const el=$('stat');let s,t;
