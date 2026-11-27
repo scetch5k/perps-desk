@@ -211,7 +211,7 @@ details.how a{color:var(--acc)}
     <section class="card chartcard">
       <div class="tabs" id="ivs"><button data-iv="15m">15m</button><button data-iv="1h">1h</button><button data-iv="4h">4h</button><button data-iv="1d">1T</button></div>
       <div class="fig" id="chart"><div class="empty" id="chartEmpty" hidden><p id="chartMsg"></p></div></div>
-      <div class="legend"><span><i class="dot" style="--c:var(--ziel)"></i>Ziel</span><span><i class="dot" style="--c:var(--long)"></i>Take Profit</span><span><i class="dot" style="--c:var(--short)"></i>Stop Loss</span><span><i class="dot" style="--c:var(--liq)"></i>Liquidierung</span></div>
+      <div class="legend"><span><i class="dot" style="--c:var(--ink)"></i>Entry</span><span><i class="dot" style="--c:var(--ziel)"></i>Ziel</span><span><i class="dot" style="--c:var(--long)"></i>TP</span><span><i class="dot" style="--c:var(--short)"></i>SL</span><span><i class="dot" style="--c:var(--liq)"></i>Liquidierung</span></div>
     </section>
   </div>
 
@@ -395,36 +395,41 @@ function calc(){
   const o={c,m,P,L,mg,long,sd,warn:[],fix:[]};
   if(!(P>0))return o;
   o.liqDist=Core.liqDist(L,m.maxLev,long);o.liq=Core.roundPx(P*(1-sd*o.liqDist),m.szDec);
-  if(!(mg>0))return o;
-  o.sz=Core.floorSz(mg*L/P,m.szDec);o.N=o.sz*P;
   const b=bal();o.eq=b?.equity;o.avail=b?.avail;
-  if(o.N<10)o.block='Mindestens $10 Positionsgröße';
-  if(b&&mg>b.avail+1e-9)o.warn.push(`Die Menge ist größer als dein verfügbares Guthaben (${fUsd(b.avail)}).`);
-  const riskPct=num(R.riskPct),slFor=(Lx)=>{
+  const riskPct=num(R.riskPct);
+  const slFor=Lx=>{
     if(R.mode==='abstand')return num(R.slPct)/100;
-    if(!(o.eq>0))return NaN;
+    if(!(o.eq>0)||!(mg>0))return NaN;
     return o.eq*riskPct/100/(Core.floorSz(mg*Lx/P,m.szDec)*P)-2*fee;
   };
-  let d=slFor(L);
-  if(R.mode==='risiko'&&!(o.eq>0)){o.block=o.block||'Kontostand fehlt';o.warn.push('Für „SL nach Risiko“ braucht die App deinen Kontostand: Wallet-Adresse in den Einstellungen eintragen oder Kontostand oben manuell setzen.')}
-  else if(!(d>0)){o.block=o.block||'Risiko-Budget zu klein';o.warn.push(R.mode==='risiko'?`Dein Risiko-Budget (${fUsd(o.eq*riskPct/100)}) deckt bei ${fUsd(o.N)} Positionsgröße nicht einmal die Gebühren. Menge oder Hebel senken.`:'Bitte einen SL-Abstand über 0 % eintragen.')}
+  const d=slFor(L);
+  // Levels stehen schon ohne Menge fest (SL nach Abstand) – damit der Chart sie sofort zeigt
   if(d>0){
     o.sl=Core.roundPx(P*(1-sd*d),m.szDec);o.tp=Core.roundPx(P*(1+sd*d*num(R.tpR)),m.szDec);o.ziel=Core.roundPx(P*(1+sd*d*num(R.zielR)),m.szDec);
-    o.d=Math.abs(P-o.sl)/P;
-    o.loss=o.sz*Math.abs(P-o.sl)+o.N*fee+o.sz*o.sl*fee;
-    let tpSz=num(R.tpShare)>0&&num(R.tpR)>0?Core.floorSz(o.sz*Math.min(100,num(R.tpShare))/100,m.szDec):0;
-    if(tpSz>0&&tpSz*P<10){o.warn.push('Der Teil-TP läge unter der $10-Mindestgröße und entfällt – alles läuft bis zum Ziel.');tpSz=0}
-    o.tpSz=tpSz;
-    o.gTp=tpSz*Math.abs(o.tp-P);o.gZiel=(o.sz-tpSz)*Math.abs(o.ziel-P);
-    o.net=o.gTp+o.gZiel-o.N*fee-(tpSz*o.tp+(o.sz-tpSz)*o.ziel)*fee;
-    o.crv=o.net/o.loss;
-    o.buf=o.d/o.liqDist;
-    if(!(num(R.zielR)>0)){o.block=o.block||'Ziel fehlt';o.warn.push('Bitte ein Ziel über 0 R eintragen.')}
+    o.d=Math.abs(P-o.sl)/P;o.buf=o.d/o.liqDist;
+    o.tpOn=num(R.tpShare)>0&&num(R.tpR)>0;o.tpShow=o.tpOn;
+    if(!(num(R.zielR)>0)){o.block='Ziel fehlt';o.warn.push('Bitte ein Ziel über 0 R eintragen.')}
     if(o.buf>=0.9){
       o.block=o.block||'SL liegt zu nah an der Liquidierung';
       o.warn.push(`Der Stop Loss (${fPct(o.d*100)} entfernt) liegt ${o.buf>=1?'hinter':'zu nah an'} der Liquidierung (${fPct(o.liqDist*100)}). Die Position würde liquidiert, bevor der SL greift.`);
       for(let x=L-1;x>=1;x--){const dx=slFor(x);if(dx>0&&dx/Core.liqDist(x,m.maxLev,long)<0.85){o.fix.push({t:`Hebel auf ${x}x`,f:()=>setLev(x)});break}}
     }
+    if(o.d<0.0015)o.warn.push('Der SL ist sehr eng (unter 0,15 %) – normales Rauschen kann ihn auslösen.');
+  }
+  if(!(mg>0))return o;
+  o.sz=Core.floorSz(mg*L/P,m.szDec);o.N=o.sz*P;
+  if(o.N<10)o.block=o.block||'Mindestens $10 Positionsgröße';
+  if(b&&mg>b.avail+1e-9)o.warn.push(`Die Menge ist größer als dein verfügbares Guthaben (${fUsd(b.avail)}).`);
+  if(R.mode==='risiko'&&!(o.eq>0)){o.block=o.block||'Kontostand fehlt';o.warn.push('Für „SL nach Risiko“ braucht die App deinen Kontostand: Wallet-Adresse in den Einstellungen eintragen oder Kontostand oben manuell setzen.')}
+  else if(!(d>0)){o.block=o.block||'Risiko-Budget zu klein';o.warn.push(R.mode==='risiko'?`Dein Risiko-Budget (${fUsd(o.eq*riskPct/100)}) deckt bei ${fUsd(o.N)} Positionsgröße nicht einmal die Gebühren. Menge oder Hebel senken.`:'Bitte einen SL-Abstand über 0 % eintragen.')}
+  if(d>0){
+    o.loss=o.sz*Math.abs(P-o.sl)+o.N*fee+o.sz*o.sl*fee;
+    let tpSz=o.tpOn?Core.floorSz(o.sz*Math.min(100,num(R.tpShare))/100,m.szDec):0;
+    if(tpSz>0&&tpSz*P<10){o.warn.push('Der Teil-TP läge unter der $10-Mindestgröße und entfällt – alles läuft bis zum Ziel.');tpSz=0}
+    o.tpSz=tpSz;o.tpShow=tpSz>0;
+    o.gTp=tpSz*Math.abs(o.tp-P);o.gZiel=(o.sz-tpSz)*Math.abs(o.ziel-P);
+    o.net=o.gTp+o.gZiel-o.N*fee-(tpSz*o.tp+(o.sz-tpSz)*o.ziel)*fee;
+    o.crv=o.net/o.loss;
     if(o.eq>0){
       o.rp=o.loss/o.eq*100;
       if(o.rp>riskPct*1.02){
@@ -434,7 +439,6 @@ function calc(){
         if(R.enforce)o.block=o.block||'Risiko über deinem Limit';
       }
     }
-    if(o.d<0.0015)o.warn.push('Der SL ist sehr eng (unter 0,15 %) – normales Rauschen kann ihn auslösen.');
   }
   return o;
 }
@@ -490,9 +494,10 @@ function renderRisk(o){
   if(P>0){
     rows.push({k:'entry',n:'Einstieg',c:'var(--ink)',p:P,v:o.sz>0?`${fSz(o.sz,o.m.szDec)} ${esc(o.c)}`:''});
     if(o.liq)rows.push({n:'Liquidierung',c:'var(--liq)',p:o.liq,v:o.sz>0?`<span class="dn">${fUsd(-o.mg)}</span>`:''});
-    if(o.sl)rows.push({n:'Stop Loss',c:'var(--short)',p:o.sl,v:`<span class="dn">${fUsd(-o.loss)}</span>`});
-    if(o.tpSz>0)rows.push({n:`Take Profit · ${esc(R.tpShare)}%`,c:'var(--long)',p:o.tp,v:`<span class="up">${fUsd(o.gTp,true)}</span>`});
-    if(o.ziel)rows.push({n:o.tpSz>0?'Ziel · Rest':'Ziel',c:'var(--ziel)',p:o.ziel,v:`<span class="up">${fUsd(o.gZiel,true)}</span>`});
+    const has=o.sz>0;
+    if(o.sl)rows.push({n:'Stop Loss',c:'var(--short)',p:o.sl,v:has?`<span class="dn">${fUsd(-o.loss)}</span>`:''});
+    if(o.tpShow)rows.push({n:`Take Profit · ${esc(R.tpShare)}%`,c:'var(--long)',p:o.tp,v:has?`<span class="up">${fUsd(o.gTp,true)}</span>`:''});
+    if(o.ziel)rows.push({n:o.tpShow?'Ziel · Rest':'Ziel',c:'var(--ziel)',p:o.ziel,v:has?`<span class="up">${fUsd(o.gZiel,true)}</span>`:''});
   }
   rows.sort((a,b)=>b.p-a.p);
   $('lad').innerHTML=rows.length?rows.map(r=>`<div class="lv${r.k?' entry':''}"><span class="n"><i class="dot" style="--c:${r.c}"></i>${r.n}</span><span class="p">${fPx(r.p)}<span class="d">${r.k?'aktuell':fPct((r.p/P-1)*100,true)}</span></span><span class="v">${r.v}</span></div>`).join('')
@@ -518,10 +523,24 @@ function renderGo(o){
 let lineKey='';
 function renderLines(o){
   if(!series)return;
-  const k=[o.c,o.liq,o.sl,o.tp,o.ziel,o.tpSz>0].join('|');if(k!==lineKey){lineKey=k;chart.priceScale('right').applyOptions({autoScale:true})}
+  const k=[o.c,S.ui.side,o.L,S.ui.margin,S.rules.mode,S.rules.slPct,S.rules.tpR,S.rules.tpShare,S.rules.zielR].join('|');
+  if(k!==lineKey){lineKey=k;chart.priceScale('right').applyOptions({autoScale:true})}
   const set=(k,p)=>lines[k].applyOptions(p>0?{price:p,lineVisible:true,axisLabelVisible:true}:{lineVisible:false,axisLabelVisible:false});
-  set('liq',o.liq);set('sl',o.sl);set('tp',o.tpSz>0?o.tp:0);set('ziel',o.ziel);
+  set('entry',o.P);set('liq',o.liq);set('sl',o.sl);set('tp',o.tpShow?o.tp:0);set('ziel',o.ziel);
+  zones.req&&zones.req();
 }
+// Zonen hinter den Kerzen: Gewinn (Entry → Ziel) grün, Risiko (Entry → SL) rot, nach rechts kräftiger
+const zones={s:null,req:null,
+  attached(p){this.s=p.series;this.req=p.requestUpdate},detached(){this.s=null;this.req=null},updateAllViews(){},
+  paneViews(){const z=this;return[{zOrder:()=>'bottom',renderer:()=>({draw:t=>z.draw(t)})}]},
+  draw(t){
+    const o=st.o,s=this.s;if(!s||!(o&&o.P>0&&o.sl>0&&o.ziel>0))return;
+    t.useBitmapCoordinateSpace(({context:c,bitmapSize:B,verticalPixelRatio:vr})=>{
+      const y=v=>{const k=s.priceToCoordinate(v);return k==null?null:k*vr};
+      const band=(a,b,rgb)=>{if(a==null||b==null)return;const g=c.createLinearGradient(0,0,B.width,0);g.addColorStop(0,`rgba(${rgb},0)`);g.addColorStop(.5,`rgba(${rgb},.05)`);g.addColorStop(1,`rgba(${rgb},.17)`);c.fillStyle=g;c.fillRect(0,Math.min(a,b),B.width,Math.abs(b-a))};
+      const ye=y(o.P);band(ye,y(o.ziel),'47,211,147');band(ye,y(o.sl),'255,93,110');
+    });
+  }};
 function renderPositions(){
   const box=$('pos');box.hidden=!(S.set.addr&&st.online);if(box.hidden)return;
   const ps=st.acct?.positions,list=$('posList');
@@ -551,10 +570,11 @@ function initChart(){
     rightPriceScale:{borderVisible:false,scaleMargins:{top:0.12,bottom:0.08}},
     timeScale:{borderVisible:false,timeVisible:true,secondsVisible:false,rightOffset:4},
     crosshair:{vertLine:{color:'rgba(169,156,246,0.35)',labelBackgroundColor:'#2c2747'},horzLine:{color:'rgba(169,156,246,0.35)',labelBackgroundColor:'#2c2747'}}});
-  series=chart.addCandlestickSeries({upColor:'#2fd393',downColor:'#ff5d6e',borderVisible:false,wickUpColor:'#2fd393',wickDownColor:'#ff5d6e',priceLineColor:'rgba(238,240,243,0.45)',priceLineStyle:2,
-    autoscaleInfoProvider:orig=>{const r=orig(),o=st.o;if(!r||!(o&&o.P>0))return r;const lv=[o.sl,o.tpSz>0?o.tp:0,o.ziel].filter(x=>x>0&&Math.abs(x/o.P-1)<0.15);if(o.liq&&o.liqDist<0.08)lv.push(o.liq);for(const x of lv){r.priceRange.minValue=Math.min(r.priceRange.minValue,x);r.priceRange.maxValue=Math.max(r.priceRange.maxValue,x)}return r}});
+  series=chart.addCandlestickSeries({upColor:'#2fd393',downColor:'#ff5d6e',borderVisible:false,wickUpColor:'#2fd393',wickDownColor:'#ff5d6e',priceLineVisible:false,lastValueVisible:false,
+    autoscaleInfoProvider:orig=>{const r=orig(),o=st.o;if(!r||!(o&&o.P>0))return r;const lv=[o.sl,o.tpShow?o.tp:0,o.ziel].filter(x=>x>0&&Math.abs(x/o.P-1)<0.15);if(o.liq&&o.liqDist<0.08)lv.push(o.liq);for(const x of lv){r.priceRange.minValue=Math.min(r.priceRange.minValue,x);r.priceRange.maxValue=Math.max(r.priceRange.maxValue,x)}return r}});
   const mk=(k,color,title,style)=>lines[k]=series.createPriceLine({price:0,color,lineWidth:1,lineStyle:style,axisLabelVisible:false,lineVisible:false,title});
-  mk('ziel','#58c8f0','Ziel',0);mk('tp','#2fd393','TP',0);mk('sl','#ff5d6e','SL',0);mk('liq','#ff9447','Liq',2);
+  mk('entry','#eef0f3','Entry',2);mk('ziel','#58c8f0','Ziel',0);mk('tp','#2fd393','TP',0);mk('sl','#ff5d6e','SL',0);mk('liq','#ff9447','Liq',2);
+  try{series.attachPrimitive(zones)}catch(e){}
 }
 function chartMsg(t){$('chartEmpty').hidden=!t;$('chartMsg').textContent=t||''}
 function applyPriceFormat(){if(!series)return;const d=dec(price()||1);series.applyOptions({priceFormat:{type:'price',precision:d,minMove:1/10**d}})}
