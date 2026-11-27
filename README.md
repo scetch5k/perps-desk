@@ -1,5 +1,5 @@
 # Perps Desk
 
-Persönliche Trading-App für BTC- und Altcoin-Perps auf Hyperliquid: Live-Chart, Hebel-Panel mit Liquidierung und Abstand (isolated margin, wie in Phantom) und automatisches Risikomanagement mit Stop Loss, Take Profit und Ziel.
+Persönlicher Trading-Rechner für BTC- und Altcoin-Perps mit Live-Daten von Hyperliquid: Chart mit Entry, SL, TP, Ziel und Liquidierung, Hebel-Panel mit Liquidierung und Abstand (isolated margin, wie in Phantom) und Risikomanagement.
 
-Läuft komplett im Browser. Wallet-Adresse und API-Wallet-Key werden nur lokal im Browser gespeichert, nie in diesem Repository.
+Reine Analyse-App: keine Wallet-Verbindung, keine Orders. Gehandelt wird separat.

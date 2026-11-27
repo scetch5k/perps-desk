@@ -16,9 +16,9 @@
 <style>
 /* VOICE: ruhig, präzise, ein Werkzeug – nur Zahlen, die eine Entscheidung tragen
    IDEA: das Order-Ticket am Trading-Desk: Chart oben, Ticket darunter, Risiko immer angeheftet
-   PICTURE: Live-Chart mit eingezeichneten Levels; darunter die Preisleiter Ziel → TP → Einstieg → SL → Liq
+   PICTURE: Live-Chart mit Levels und Zonen; darunter die Preisleiter Ziel → TP → Einstieg → SL → Liq
    COLOUR/TYPE: fast schwarz, Karten in Graphit; Long grün, Short rot, Liq orange, Ziel cyan, Lavendel nur für Regler; Manrope, Tabellenziffern
-   LAYOUT: mobil eine Spalte (Coins, Kurs, Chart, Ticket, Risiko, Button, Positionen); ab 900px Chart links, Ticket rechts */
+   LAYOUT: mobil eine Spalte (Coins, Kurs, Chart, Ticket, Risiko); ab 900px Chart links, Ticket rechts */
 :root{color-scheme:dark;--bg:#08090b;--card:#111317;--card2:#181b20;--line:#23272e;--ink:#eef0f3;--soft:#c5cad2;--mute:#878d98;--dim:#585e68;--long:#2fd393;--short:#ff5d6e;--liq:#ff9447;--ziel:#58c8f0;--acc:#a99cf6;--r:20px}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -103,11 +103,6 @@ input[type=range]::-moz-range-thumb{width:26px;height:26px;border:0;border-radiu
 .c-liq{color:var(--liq)!important}
 .rh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
 h2{font-size:17px;margin:0;font-weight:700;letter-spacing:-.01em}
-.sw{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--mute);font-weight:600;cursor:pointer;white-space:nowrap}
-.sw input{appearance:none;-webkit-appearance:none;width:40px;height:24px;border-radius:999px;background:#2a2e35;position:relative;margin:0;transition:background .2s;cursor:pointer;flex:none}
-.sw input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
-.sw input:checked{background:var(--acc)}
-.sw input:checked::after{transform:translateX(16px)}
 .rules{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:12px 0 10px}
 .rule{grid-column:span 2;background:var(--card2);border-radius:14px;padding:9px 11px;display:block;cursor:text}
 .rule.w3{grid-column:span 3}
@@ -137,25 +132,6 @@ h2{font-size:17px;margin:0;font-weight:700;letter-spacing:-.01em}
 .warn p{margin:0 0 6px}.warn p:last-of-type{margin:0}
 .fixes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .fixes button{height:38px;padding:0 14px;border-radius:999px;background:rgba(255,148,71,.18);color:#ffd8bb;font-weight:700;font-size:13.5px}
-.gowrap{position:sticky;bottom:0;padding:10px 0 calc(10px + env(safe-area-inset-bottom));margin:-4px 0;background:linear-gradient(to top,var(--bg) 62%,rgba(8,9,11,0));z-index:5}
-.go{width:100%;min-height:58px;border-radius:18px;font-size:16px;font-weight:800;background:var(--card2);color:var(--mute);padding:8px 16px;line-height:1.25}
-.go small{display:block;font-size:12px;font-weight:600;opacity:.78;margin-top:2px}
-.go.long{background:var(--long);color:#03150d}.go.short{background:var(--short);color:#1d0408}
-.go.conn{background:var(--acc);color:#120d2b}
-.pos{padding:12px 0;border-top:1px solid var(--line)}
-.pos:first-child{border-top:0}
-.pt{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px}
-.tag.long{background:rgba(47,211,147,.12);color:var(--long)}.tag.short{background:rgba(255,93,110,.12);color:var(--short)}
-.pnl{margin-left:auto;font-weight:700;white-space:nowrap}
-.pg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0 8px;font-size:12px;color:var(--mute)}
-.pg b{display:block;color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap}
-@media(max-width:420px){.pg{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.po{font-size:12.5px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px}
-.po span{background:var(--card2);padding:3px 8px;border-radius:8px}
-.pa{margin-top:10px}
-.pa button{width:100%;height:44px;border-radius:12px;background:var(--card2);font-weight:700;font-size:14px}
-.pa button.arm{background:var(--short);color:#1d0408}
 .muted{color:var(--mute);font-size:14px;margin:6px 0}
 .foot{font-size:12px;color:var(--dim);text-align:center;margin:2px 0 0;line-height:1.5}
 .scrim{position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:20;opacity:0;pointer-events:none;transition:opacity .25s}
@@ -171,26 +147,8 @@ h2{font-size:17px;margin:0;font-weight:700;letter-spacing:-.01em}
 .f input{height:48px;border-radius:14px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px;width:100%}
 .f input:focus{border-color:var(--acc);outline:0}
 .f2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.hint{font-size:13px;color:var(--mute);margin:-6px 0 14px;line-height:1.45}
-.hint.ok{color:var(--long)}.hint.bad{color:var(--liq)}
-details.how{background:var(--card);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:14px;color:var(--soft)}
-details.how summary{font-weight:700;cursor:pointer}
-details.how ol{padding-left:20px;margin:10px 0 6px}
-details.how li{margin:5px 0}
-details.how p{margin:6px 0 0;color:var(--mute);font-size:13px}
-details.how a{color:var(--acc)}
-.ghost{width:100%;height:46px;border-radius:14px;background:var(--card);font-weight:700;color:var(--short)}
-.cf{margin-bottom:14px}
-.cf .row{min-height:46px;font-size:14.5px}
-.netb{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:999px;background:rgba(169,156,246,.14);color:var(--acc)}
-.steps{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:8px;font-size:14px}
-.steps:empty{display:none}
-.steps li{display:flex;gap:10px;align-items:flex-start;color:var(--mute)}
-.steps li::before{content:"";flex:none;width:10px;height:10px;border-radius:50%;margin-top:5px;background:var(--dim)}
-.steps li.run{color:var(--ink)}.steps li.run::before{background:var(--acc)}
-.steps li.ok{color:var(--soft)}.steps li.ok::before{background:var(--long)}
-.steps li.err{color:#ffb3bb}.steps li.err::before{background:var(--short)}
-.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translateX(-50%);z-index:40;background:#1d2026;color:var(--ink);padding:10px 16px;border-radius:14px;font-size:14px;width:max-content;max-width:min(92vw,460px);box-shadow:0 8px 30px rgba(0,0,0,.5)}
+.bal label{cursor:text}
+.icon.ok{font-size:18px}
 @media(prefers-reduced-motion:reduce){.sheet,.sheet.on,.scrim,.bar i{transition:none}.stat i{animation:none}}
 </style>
 </head>
@@ -221,7 +179,7 @@ details.how a{color:var(--acc)}
       <div class="amt">
         <label class="lbl" for="margin">Menge (Margin)</label>
         <div class="big"><span>$</span><input id="margin" inputmode="decimal" placeholder="0" autocomplete="off" aria-label="Menge in Dollar"></div>
-        <div class="bal"><span id="balTxt"></span><input id="balIn" inputmode="decimal" placeholder="manuell" aria-label="Kontostand manuell" hidden></div>
+        <div class="bal"><label for="balIn">Kontostand $</label><input id="balIn" inputmode="decimal" placeholder="z. B. 60.42" autocomplete="off"></div>
         <div class="chips" id="pcts"><button data-p="25">25%</button><button data-p="50">50%</button><button data-p="100">100%</button></div>
       </div>
       <div class="lev">
@@ -240,7 +198,7 @@ details.how a{color:var(--acc)}
     </section>
 
     <section class="card risk">
-      <div class="rh"><h2>Risikomanagement</h2><label class="sw"><input type="checkbox" id="enforce">Limit erzwingen</label></div>
+      <div class="rh"><h2>Risikomanagement</h2></div>
       <div class="seg" id="slmode"><button data-m="abstand">SL nach Abstand</button><button data-m="risiko">SL nach Risiko</button></div>
       <div class="rules">
         <label class="rule w3" id="ruleSl"><small id="ruleSlLbl">SL-Abstand</small><span><input id="slPct" inputmode="decimal" autocomplete="off"><em>%</em></span></label>
@@ -258,103 +216,45 @@ details.how a{color:var(--acc)}
       </div>
       <div class="warn" id="warn" hidden></div>
     </section>
-
-    <div class="gowrap"><button class="go" id="go">—</button></div>
-
-    <section class="card" id="pos" hidden>
-      <div class="rh"><h2>Offene Positionen</h2><span class="lbl" id="posN"></span></div>
-      <div id="posList"></div>
-    </section>
-    <p class="foot">Daten &amp; Orders: Hyperliquid-API · Liquidierung nach Hyperliquid-Formel für isolated margin (wie Phantom) · R = Abstand Einstieg → SL · keine Anlageberatung</p>
+    <p class="foot">Kurse &amp; Chart: Hyperliquid-API · Liquidierung nach Hyperliquid-Formel für isolated margin (wie Phantom) · R = Abstand Einstieg → SL · keine Anlageberatung</p>
   </div>
 </main>
 
 <div class="scrim" id="scrim"></div>
-
 <section class="sheet" id="setSheet" aria-hidden="true" aria-label="Einstellungen">
   <div class="shh"><button class="icon" data-close aria-label="Schließen">✕</button><h3>Einstellungen</h3><button class="icon ok" id="setSave" aria-label="Speichern">✓</button></div>
-  <div class="f"><span>Netzwerk</span><div class="seg" id="netSeg"><button data-n="main">Mainnet</button><button data-n="test">Testnet</button></div></div>
-  <label class="f"><span>Wallet-Adresse (deine Phantom-EVM-Adresse)</span><input id="fAddr" placeholder="0x…" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-  <label class="f"><span>API-Wallet Private Key</span><input id="fKey" type="password" placeholder="0x…" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
-  <p class="hint" id="agentInfo"></p>
-  <div class="f2"><label class="f"><span>Slippage %</span><input id="fSlip" inputmode="decimal"></label><label class="f"><span>Gebühr % (Taker)</span><input id="fFee" inputmode="decimal"></label></div>
   <label class="f"><span>Coins (mit Komma)</span><input id="fCoins" autocapitalize="characters" spellcheck="false"></label>
-  <details class="how"><summary>So verbindest du dein Phantom-Konto</summary>
-    <ol>
-      <li><a href="https://app.hyperliquid.xyz/API" target="_blank" rel="noopener">app.hyperliquid.xyz/API</a> öffnen und mit Phantom verbinden – dieselbe Adresse, mit der du in Phantom Perps handelst.</li>
-      <li>Namen vergeben, „Generate“ tippen, dann „Authorize API Wallet“ und mit Phantom signieren.</li>
-      <li>Den angezeigten Private Key oben einfügen, deine Phantom-Ethereum-Adresse als Wallet-Adresse.</li>
-    </ol>
-    <p>Ein API-Wallet kann handeln, aber kein Geld abheben. Der Key bleibt nur in diesem Browser gespeichert. Teste den ersten Trade im Testnet oder mit kleiner Menge.</p>
-  </details>
-  <button class="ghost" id="delKey">Key von diesem Gerät löschen</button>
+  <label class="f"><span>Gebühr pro Seite in % (für Verlust &amp; Gewinn)</span><input id="fFee" inputmode="decimal"></label>
 </section>
-
-<section class="sheet" id="cfSheet" aria-hidden="true" aria-label="Order prüfen">
-  <div class="shh"><button class="icon" data-close aria-label="Schließen">✕</button><h3>Order prüfen</h3><span></span></div>
-  <p style="text-align:center;margin:-6px 0 12px"><span class="netb" id="cfNet">Mainnet</span></p>
-  <div class="rows cf" id="cfRows"></div>
-  <div class="warn" id="cfWarn" hidden></div>
-  <ol class="steps" id="steps"></ol>
-  <button class="go" id="cfGo">Bestätigen</button>
-</section>
-
-<div class="toast" id="toast" role="status" hidden></div>
 
 <script src="https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/ethers@6.13.4/dist/ethers.umd.min.js"></script>
 <script>
 {
-/*CORE*/
-const Core=(()=>{
-  const te=new TextEncoder();
-  const be=(v,n)=>{const a=new Array(n);let b=BigInt(v);for(let i=n-1;i>=0;i--){a[i]=Number(b&255n);b>>=8n}return a};
-  // msgpack – identisch zu Python msgpack.packb (Hyperliquid-SDK)
-  function pack(v,o){
-    if(v===null){o.push(0xc0);return}
-    if(typeof v==='boolean'){o.push(v?0xc3:0xc2);return}
-    if(typeof v==='number'){
-      if(!Number.isInteger(v))throw new Error('msgpack: keine Kommazahlen');
-      if(v>=0){if(v<128)o.push(v);else if(v<256)o.push(0xcc,v);else if(v<65536)o.push(0xcd,...be(v,2));else if(v<4294967296)o.push(0xce,...be(v,4));else o.push(0xcf,...be(v,8))}
-      else{if(v>=-32)o.push(256+v);else if(v>=-128)o.push(0xd0,256+v);else if(v>=-32768)o.push(0xd1,...be(65536+v,2));else if(v>=-2147483648)o.push(0xd2,...be(4294967296+v,4));else o.push(0xd3,...be(2n**64n+BigInt(v),8))}
-      return}
-    if(typeof v==='string'){const b=te.encode(v),n=b.length;if(n<32)o.push(0xa0|n);else if(n<256)o.push(0xd9,n);else if(n<65536)o.push(0xda,...be(n,2));else o.push(0xdb,...be(n,4));for(const x of b)o.push(x);return}
-    if(Array.isArray(v)){const n=v.length;if(n<16)o.push(0x90|n);else if(n<65536)o.push(0xdc,...be(n,2));else o.push(0xdd,...be(n,4));for(const x of v)pack(x,o);return}
-    if(typeof v==='object'){const ks=Object.keys(v).filter(k=>v[k]!==undefined),n=ks.length;if(n<16)o.push(0x80|n);else if(n<65536)o.push(0xde,...be(n,2));else o.push(0xdf,...be(n,4));for(const k of ks){pack(k,o);pack(v[k],o)}return}
-    throw new Error('msgpack: Typ '+typeof v);
-  }
-  const msgpack=v=>{const o=[];pack(v,o);return Uint8Array.from(o)};
-  // = float_to_wire aus dem SDK
-  function wire(x){x=Number(x);let s=x.toFixed(8);if(Math.abs(parseFloat(s)-x)>=1e-12)throw new Error('Rundungsfehler: '+x);s=s.replace(/\.?0+$/,'');return s==='-0'?'0':s}
-  // Preis: 5 signifikante Stellen, max. 6 - szDecimals Nachkommastellen (Perps)
-  function roundPx(px,szDec){const p=Number(Number(px).toPrecision(5));return Number(p.toFixed(Math.max(0,6-szDec)))}
-  const floorSz=(x,d)=>Math.floor(x*10**d+1e-9)/10**d;
-  function actionHash(action,nonce){const a=msgpack(action),b=new Uint8Array(a.length+9);b.set(a);b.set(be(nonce,8),a.length);b[a.length+8]=0;return ethers.keccak256(b)}
-  async function signL1(wallet,action,nonce,mainnet){
-    const h=actionHash(action,nonce);
-    const sig=await wallet.signTypedData({name:'Exchange',version:'1',chainId:1337,verifyingContract:'0x0000000000000000000000000000000000000000'},{Agent:[{name:'source',type:'string'},{name:'connectionId',type:'bytes32'}]},{source:mainnet?'a':'b',connectionId:h});
-    const s=ethers.Signature.from(sig);return{r:s.r,s:s.s,v:s.v};
-  }
-  // Abstand zur Liquidierung (Anteil vom Einstieg), isolated: margin = Notional / Hebel, MM = 1 / (2 · Max-Hebel)
-  function liqDist(L,maxLev,long){const l=1/(2*maxLev);return (1/L-l)/(long?1-l:1+l)}
-  return{msgpack,wire,roundPx,floorSz,actionHash,signL1,liqDist};
-})();
-/*ENDCORE*/
+const Core={
+  // Preis: 5 signifikante Stellen, max. 6 - szDecimals Nachkommastellen (Hyperliquid-Perps)
+  roundPx(px,szDec){const p=Number(Number(px).toPrecision(5));return Number(p.toFixed(Math.max(0,6-szDec)))},
+  floorSz:(x,d)=>Math.floor(x*10**d+1e-9)/10**d,
+  // Abstand zur Liquidierung (Anteil vom Einstieg), isolated: Margin = Notional / Hebel, MM = 1 / (2 · Max-Hebel)
+  liqDist(L,maxLev,long){const l=1/(2*maxLev);return (1/L-l)/(long?1-l:1+l)}
+};
 
 const $=id=>document.getElementById(id);
-const LS='perpsdesk.v1';
-const NETS={main:{api:'https://api.hyperliquid.xyz',ws:'wss://api.hyperliquid.xyz/ws',name:'Mainnet'},test:{api:'https://api.hyperliquid-testnet.xyz',ws:'wss://api.hyperliquid-testnet.xyz/ws',name:'Testnet'}};
+const LS='perpsdesk.v1',API='https://api.hyperliquid.xyz',WSURL='wss://api.hyperliquid.xyz/ws';
 const FALL={BTC:[40,5],ETH:[25,4],SOL:[20,2],HYPE:[10,2]};
 const IVS={'15m':9e5,'1h':36e5,'4h':144e5,'1d':864e5};
-const DEF={set:{addr:'',key:'',net:'main',slip:1,fee:0.045,coins:'BTC, ETH, SOL, HYPE',bal:'',px:{}},rules:{mode:'abstand',slPct:1,riskPct:2,tpR:1.5,tpShare:50,zielR:3,enforce:true},ui:{coin:'BTC',side:'long',lev:{},margin:'',iv:'1h'}};
+const DEF={set:{fee:0.045,coins:'BTC, ETH, SOL, HYPE',bal:'',px:{}},rules:{mode:'abstand',slPct:1,riskPct:2,tpR:1.5,tpShare:50,zielR:3},ui:{coin:'BTC',side:'long',lev:{},margin:'',iv:'1h'}};
 let S;
-try{const j=JSON.parse(localStorage.getItem(LS)||'null')||{};S={set:{...DEF.set,...j.set},rules:{...DEF.rules,...j.rules},ui:{...DEF.ui,...j.ui}}}catch(e){S=JSON.parse(JSON.stringify(DEF))}
+try{const j=JSON.parse(localStorage.getItem(LS)||'null')||{},js=j.set||{},jr=j.rules||{};
+  // nur Rechner-Werte übernehmen – alte Wallet-Daten (Adresse, Key) werden dabei vom Gerät gelöscht
+  S={set:{fee:js.fee??DEF.set.fee,coins:js.coins||DEF.set.coins,bal:js.bal??'',px:js.px||{}},
+     rules:{mode:jr.mode||'abstand',slPct:jr.slPct??1,riskPct:jr.riskPct??2,tpR:jr.tpR??1.5,tpShare:jr.tpShare??50,zielR:jr.zielR??3},ui:{...DEF.ui,...j.ui}}}
+catch(e){S=JSON.parse(JSON.stringify(DEF))}
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
-const st={online:false,meta:{},ctx:{},mids:{},acct:null,orders:[],busy:false,o:{fix:[],warn:[]}};
+save();
+const st={online:false,meta:{},ctx:{},o:{fix:[],warn:[]}};
 const num=v=>{const n=parseFloat(String(v??'').replace(',','.'));return isFinite(n)?n:NaN};
-const net=()=>NETS[S.set.net]||NETS.main;
 const coinList=()=>{const l=String(S.set.coins).split(/[\s,;]+/).map(s=>s.trim().toUpperCase()).filter(Boolean);return l.length?l:['BTC']};
-const M=c=>st.meta[c]||(FALL[c]?{idx:null,maxLev:FALL[c][0],szDec:FALL[c][1],est:true}:{idx:null,maxLev:20,szDec:3,est:true});
+const M=c=>st.meta[c]||(FALL[c]?{maxLev:FALL[c][0],szDec:FALL[c][1],est:true}:{maxLev:20,szDec:3,est:true});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dec=p=>p>=10000?0:p>=1000?1:p>=100?2:p>=10?3:p>=1?4:6;
 const fPx=p=>p>0&&isFinite(p)?'$'+p.toLocaleString('en-US',{minimumFractionDigits:dec(p),maximumFractionDigits:dec(p)}):'—';
@@ -362,55 +262,37 @@ const fUsd=(v,sign)=>isFinite(v)?(sign&&v>0?'+':v<0?'−':'')+'$'+Math.abs(v).to
 const fPct=(v,sign)=>isFinite(v)?(sign&&v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2)+'%':'—';
 const fSz=(v,d)=>isFinite(v)?String(+(+v).toFixed(d)):'—';
 const fBig=v=>!isFinite(v)?'—':v>=1e9?'$'+(v/1e9).toFixed(2)+' Mrd':v>=1e6?'$'+(v/1e6).toFixed(1)+' Mio':fUsd(v);
-const short=a=>a.slice(0,6)+'…'+a.slice(-4);
 const tz=-new Date().getTimezoneOffset()*60;
-let toastT=0;
-function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>el.hidden=true,5000)}
 
-/* ---------- API ---------- */
 async function info(body){
   const ac=new AbortController(),t=setTimeout(()=>ac.abort(),9000);
-  try{const r=await fetch(net().api+'/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}
+  try{const r=await fetch(API+'/info',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:ac.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}
   finally{clearTimeout(t)}
 }
-let lastNonce=0,wal=null,walKey='';
-function wallet(){if(!window.ethers)throw new Error('Signatur-Bibliothek nicht geladen');if(!S.set.key)throw new Error('Kein API-Wallet hinterlegt');if(walKey!==S.set.key){wal=new ethers.Wallet(S.set.key);walKey=S.set.key}return wal}
-async function exchange(action){
-  const w=wallet(),nonce=lastNonce=Math.max(Date.now(),lastNonce+1);
-  const signature=await Core.signL1(w,action,nonce,S.set.net==='main');
-  const r=await fetch(net().api+'/exchange',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,nonce,signature,vaultAddress:null,expiresAfter:null})});
-  const t=await r.text();let j;try{j=JSON.parse(t)}catch(_){throw new Error(t||'HTTP '+r.status)}
-  if(!j||j.status!=='ok')throw new Error(typeof j?.response==='string'?j.response:JSON.stringify(j));
-  return j.response;
-}
 
-/* ---------- Zustand ---------- */
+/* ---------- Rechnung ---------- */
 function price(){const c=S.ui.coin;if(st.online){const x=num(st.ctx[c]?.markPx);if(x>0)return x}return num(S.set.px[c])}
-function bal(){if(st.acct)return st.acct;const m=num(S.set.bal);return m>0?{avail:m,equity:m,src:'manual'}:null}
+const balance=()=>{const m=num(S.set.bal);return m>0?m:NaN};
 const lev=()=>{const m=M(S.ui.coin),v=num(S.ui.lev[S.ui.coin]);return Math.max(1,Math.min(m.maxLev,v>0?Math.round(v):Math.min(3,m.maxLev)))};
-
 function calc(){
   const c=S.ui.coin,m=M(c),R=S.rules,fee=(num(S.set.fee)||0)/100,long=S.ui.side==='long',sd=long?1:-1;
-  const P=price(),L=lev(),mg=num(S.ui.margin);
-  const o={c,m,P,L,mg,long,sd,warn:[],fix:[]};
+  const P=price(),L=lev(),mg=num(S.ui.margin),eq=balance();
+  const o={c,m,P,L,mg,long,sd,eq,warn:[],fix:[]};
   if(!(P>0))return o;
   o.liqDist=Core.liqDist(L,m.maxLev,long);o.liq=Core.roundPx(P*(1-sd*o.liqDist),m.szDec);
-  const b=bal();o.eq=b?.equity;o.avail=b?.avail;
   const riskPct=num(R.riskPct);
   const slFor=Lx=>{
     if(R.mode==='abstand')return num(R.slPct)/100;
-    if(!(o.eq>0)||!(mg>0))return NaN;
-    return o.eq*riskPct/100/(Core.floorSz(mg*Lx/P,m.szDec)*P)-2*fee;
+    if(!(eq>0)||!(mg>0))return NaN;
+    return eq*riskPct/100/(Core.floorSz(mg*Lx/P,m.szDec)*P)-2*fee;
   };
   const d=slFor(L);
-  // Levels stehen schon ohne Menge fest (SL nach Abstand) – damit der Chart sie sofort zeigt
   if(d>0){
     o.sl=Core.roundPx(P*(1-sd*d),m.szDec);o.tp=Core.roundPx(P*(1+sd*d*num(R.tpR)),m.szDec);o.ziel=Core.roundPx(P*(1+sd*d*num(R.zielR)),m.szDec);
     o.d=Math.abs(P-o.sl)/P;o.buf=o.d/o.liqDist;
     o.tpOn=num(R.tpShare)>0&&num(R.tpR)>0;o.tpShow=o.tpOn;
-    if(!(num(R.zielR)>0)){o.block='Ziel fehlt';o.warn.push('Bitte ein Ziel über 0 R eintragen.')}
+    if(!(num(R.zielR)>0))o.warn.push('Bitte ein Ziel über 0 R eintragen.');
     if(o.buf>=0.9){
-      o.block=o.block||'SL liegt zu nah an der Liquidierung';
       o.warn.push(`Der Stop Loss (${fPct(o.d*100)} entfernt) liegt ${o.buf>=1?'hinter':'zu nah an'} der Liquidierung (${fPct(o.liqDist*100)}). Die Position würde liquidiert, bevor der SL greift.`);
       for(let x=L-1;x>=1;x--){const dx=slFor(x);if(dx>0&&dx/Core.liqDist(x,m.maxLev,long)<0.85){o.fix.push({t:`Hebel auf ${x}x`,f:()=>setLev(x)});break}}
     }
@@ -418,25 +300,24 @@ function calc(){
   }
   if(!(mg>0))return o;
   o.sz=Core.floorSz(mg*L/P,m.szDec);o.N=o.sz*P;
-  if(o.N<10)o.block=o.block||'Mindestens $10 Positionsgröße';
-  if(b&&mg>b.avail+1e-9)o.warn.push(`Die Menge ist größer als dein verfügbares Guthaben (${fUsd(b.avail)}).`);
-  if(R.mode==='risiko'&&!(o.eq>0)){o.block=o.block||'Kontostand fehlt';o.warn.push('Für „SL nach Risiko“ braucht die App deinen Kontostand: Wallet-Adresse in den Einstellungen eintragen oder Kontostand oben manuell setzen.')}
-  else if(!(d>0)){o.block=o.block||'Risiko-Budget zu klein';o.warn.push(R.mode==='risiko'?`Dein Risiko-Budget (${fUsd(o.eq*riskPct/100)}) deckt bei ${fUsd(o.N)} Positionsgröße nicht einmal die Gebühren. Menge oder Hebel senken.`:'Bitte einen SL-Abstand über 0 % eintragen.')}
+  if(o.N<10)o.warn.push('Unter $10 Positionsgröße – so kleine Orders nimmt Hyperliquid nicht an.');
+  if(eq>0&&mg>eq+1e-9)o.warn.push(`Die Menge ist größer als dein Kontostand (${fUsd(eq)}).`);
+  if(R.mode==='risiko'&&!(eq>0))o.warn.push('Für „SL nach Risiko“ braucht die App deinen Kontostand – oben bei „Kontostand“ eintragen.');
+  else if(!(d>0))o.warn.push(R.mode==='risiko'?`Dein Risiko-Budget (${fUsd(eq*riskPct/100)}) deckt bei ${fUsd(o.N)} Positionsgröße nicht einmal die Gebühren. Menge oder Hebel senken.`:'Bitte einen SL-Abstand über 0 % eintragen.');
   if(d>0){
     o.loss=o.sz*Math.abs(P-o.sl)+o.N*fee+o.sz*o.sl*fee;
     let tpSz=o.tpOn?Core.floorSz(o.sz*Math.min(100,num(R.tpShare))/100,m.szDec):0;
-    if(tpSz>0&&tpSz*P<10){o.warn.push('Der Teil-TP läge unter der $10-Mindestgröße und entfällt – alles läuft bis zum Ziel.');tpSz=0}
+    if(tpSz>0&&tpSz*P<10){o.warn.push('Der Teil-TP läge unter $10 Mindestgröße – dann besser alles bis zum Ziel laufen lassen.');tpSz=0}
     o.tpSz=tpSz;o.tpShow=tpSz>0;
     o.gTp=tpSz*Math.abs(o.tp-P);o.gZiel=(o.sz-tpSz)*Math.abs(o.ziel-P);
     o.net=o.gTp+o.gZiel-o.N*fee-(tpSz*o.tp+(o.sz-tpSz)*o.ziel)*fee;
     o.crv=o.net/o.loss;
-    if(o.eq>0){
-      o.rp=o.loss/o.eq*100;
+    if(eq>0){
+      o.rp=o.loss/eq*100;
       if(o.rp>riskPct*1.02){
         o.warn.push(`Verlust am SL wäre ${fPct(o.rp)} deines Kontos – dein Limit ist ${fPct(riskPct)}.`);
-        const mgFix=Math.floor(o.eq*riskPct/100/(L*(o.d+2*fee))*100)/100;
+        const mgFix=Math.floor(eq*riskPct/100/(L*(o.d+2*fee))*100)/100;
         if(R.mode==='abstand'&&mgFix*L>=10)o.fix.push({t:`Menge auf ${fUsd(mgFix)}`,f:()=>setMargin(mgFix)});
-        if(R.enforce)o.block=o.block||'Risiko über deinem Limit';
       }
     }
   }
@@ -448,7 +329,7 @@ function renderCoins(){$('coins').innerHTML=coinList().map(c=>`<button class="co
 function renderIvs(){document.querySelectorAll('#ivs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.iv===S.ui.iv))}
 function setStatus(){
   const el=$('stat');let s,t;
-  if(!st.online){s='off';t='Offline'}else if(ws&&ws.readyState===1){s=S.set.net==='test'?'test':'live';t=S.set.net==='test'?'Testnet':'Live'}else{s='wait';t='Verbinde…'}
+  if(!st.online){s='off';t='Offline'}else if(ws&&ws.readyState===1){s='live';t='Live'}else{s='wait';t='Verbinde…'}
   el.dataset.s=s;el.querySelector('b').textContent=t;el.title=st.online?'':'Tippen, um neu zu verbinden';
 }
 function renderQuote(){
@@ -468,10 +349,8 @@ let chipKey='';
 function renderTicket(o){
   document.querySelectorAll('#side button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===S.ui.side));
   if(document.activeElement!==$('margin'))$('margin').value=S.ui.margin;sizeAmt();
-  const b=bal(),live=b&&b.src!=='manual';
-  $('balTxt').innerHTML=live?`${b.src==='spot'?'Guthaben':'Perps-Guthaben'} · <b>${fUsd(b.avail)}</b>`:'Kontostand $';
-  $('balIn').hidden=!!live;if(!live&&document.activeElement!==$('balIn'))$('balIn').value=S.set.bal;
-  document.querySelectorAll('#pcts button').forEach(x=>x.disabled=!(b&&b.avail>0));
+  if(document.activeElement!==$('balIn'))$('balIn').value=S.set.bal;
+  document.querySelectorAll('#pcts button').forEach(x=>x.disabled=!(o.eq>0));
   const m=o.m,L=o.L,r=$('lev');
   r.max=m.maxLev;r.value=L;r.style.setProperty('--p',((L-1)/Math.max(1,m.maxLev-1)*100)+'%');
   $('levv').textContent=L;$('levmax').textContent='max. '+m.maxLev+'x';
@@ -485,16 +364,14 @@ function renderTicket(o){
 function renderRisk(o){
   const R=S.rules;
   document.querySelectorAll('#slmode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===R.mode));
-  $('enforce').checked=!!R.enforce;
   for(const k of ['riskPct','tpR','tpShare','zielR'])if(document.activeElement!==$(k))$(k).value=R[k];
   const ab=R.mode==='abstand',sl=$('slPct');
   $('ruleSl').classList.toggle('off',!ab);sl.readOnly=!ab;$('ruleSlLbl').textContent=ab?'SL-Abstand':'SL-Abstand · berechnet';
   if(document.activeElement!==sl)sl.value=ab?R.slPct:(o.d?(o.d*100).toFixed(2):'—');
-  const P=o.P,rows=[];
+  const P=o.P,rows=[],has=o.sz>0;
   if(P>0){
-    rows.push({k:'entry',n:'Einstieg',c:'var(--ink)',p:P,v:o.sz>0?`${fSz(o.sz,o.m.szDec)} ${esc(o.c)}`:''});
-    if(o.liq)rows.push({n:'Liquidierung',c:'var(--liq)',p:o.liq,v:o.sz>0?`<span class="dn">${fUsd(-o.mg)}</span>`:''});
-    const has=o.sz>0;
+    rows.push({k:'entry',n:'Einstieg',c:'var(--ink)',p:P,v:has?`${fSz(o.sz,o.m.szDec)} ${esc(o.c)}`:''});
+    if(o.liq)rows.push({n:'Liquidierung',c:'var(--liq)',p:o.liq,v:has?`<span class="dn">${fUsd(-o.mg)}</span>`:''});
     if(o.sl)rows.push({n:'Stop Loss',c:'var(--short)',p:o.sl,v:has?`<span class="dn">${fUsd(-o.loss)}</span>`:''});
     if(o.tpShow)rows.push({n:`Take Profit · ${esc(R.tpShare)}%`,c:'var(--long)',p:o.tp,v:has?`<span class="up">${fUsd(o.gTp,true)}</span>`:''});
     if(o.ziel)rows.push({n:o.tpShow?'Ziel · Rest':'Ziel',c:'var(--ziel)',p:o.ziel,v:has?`<span class="up">${fUsd(o.gZiel,true)}</span>`:''});
@@ -505,20 +382,11 @@ function renderRisk(o){
   $('buf').hidden=!(o.buf>0);
   if(o.buf>0){const bi=$('bufBar');bi.style.width=Math.min(100,o.buf*100)+'%';bi.style.background=o.buf>=0.9?'var(--short)':o.buf>=0.6?'var(--liq)':'var(--long)';$('bufTxt').textContent=`SL bei ${Math.round(o.buf*100)} % des Wegs`}
   $('sLoss').textContent=o.loss?fUsd(-o.loss):'—';
-  $('sLossP').textContent=o.loss?(isFinite(o.rp)?fPct(o.rp)+' vom Konto':'Konto unbekannt'):'inkl. Gebühren';
+  $('sLossP').textContent=o.loss?(isFinite(o.rp)?fPct(o.rp)+' vom Konto':'Kontostand fehlt'):'inkl. Gebühren';
   $('sWin').textContent=o.loss?fUsd(o.net,true):'—';
   $('sCrv').textContent=o.crv>0?'1 : '+o.crv.toFixed(1):'—';
   const w=$('warn');w.hidden=!o.warn.length;
   w.innerHTML=o.warn.map(t=>`<p>${t}</p>`).join('')+(o.fix.length?`<div class="fixes">${o.fix.map((f,i)=>`<button data-fix="${i}">${f.t}</button>`).join('')}</div>`:'');
-}
-function renderGo(o){
-  const g=$('go');let cls='',t,sub='',dis=false;
-  if(!st.online){t='Offline – nur Rechner';sub='Live-Handel braucht Verbindung zu Hyperliquid';dis=true}
-  else if(!S.set.key){cls='conn';t='API-Wallet verbinden';sub='einmalig in den Einstellungen'}
-  else if(!(o.mg>0)){t='Menge eingeben';dis=true}
-  else if(o.block){t=o.block;dis=true}
-  else{cls=o.long?'long':'short';t=`${o.long?'Long':'Short'} eröffnen · ${fUsd(o.N)}`;sub=`${o.L}x isoliert · SL${o.tpSz>0?', TP':''} und Ziel werden mitgesetzt`}
-  g.className='go '+cls;g.disabled=dis;g.innerHTML=esc(t)+(sub?`<small>${esc(sub)}</small>`:'');
 }
 let lineKey='';
 function renderLines(o){
@@ -529,6 +397,12 @@ function renderLines(o){
   set('entry',o.P);set('liq',o.liq);set('sl',o.sl);set('tp',o.tpShow?o.tp:0);set('ziel',o.ziel);
   zones.req&&zones.req();
 }
+let raf=0;
+function schedule(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;update()})}
+function update(){const o=calc();st.o=o;renderTicket(o);renderRisk(o);renderLines(o)}
+function renderAll(){renderCoins();renderIvs();setStatus();renderQuote();update()}
+
+/* ---------- Chart ---------- */
 // Zonen hinter den Kerzen: Gewinn (Entry → Ziel) grün, Risiko (Entry → SL) rot, nach rechts kräftiger
 const zones={s:null,req:null,
   attached(p){this.s=p.series;this.req=p.requestUpdate},detached(){this.s=null;this.req=null},updateAllViews(){},
@@ -541,26 +415,6 @@ const zones={s:null,req:null,
       const ye=y(o.P);band(ye,y(o.ziel),'47,211,147');band(ye,y(o.sl),'255,93,110');
     });
   }};
-function renderPositions(){
-  const box=$('pos');box.hidden=!(S.set.addr&&st.online);if(box.hidden)return;
-  const ps=st.acct?.positions,list=$('posList');
-  $('posN').textContent=ps?.length?String(ps.length):'';
-  if(!st.acct){list.innerHTML='<p class="muted">Lade Konto…</p>';return}
-  if(!ps.length){list.innerHTML='<p class="muted">Keine offenen Positionen.</p>';return}
-  list.innerHTML=ps.map(p=>{
-    const szi=num(p.szi),lg=szi>0,pnl=num(p.unrealizedPnl),roe=num(p.returnOnEquity)*100,d=M(p.coin).szDec;
-    const trig=st.orders.filter(x=>x.coin===p.coin&&x.isTrigger).map(x=>{const ty=String(x.orderType||'');return `<span>${ty.includes('Take')?'TP':ty.includes('Stop')?'SL':esc(ty)} ${fPx(num(x.triggerPx))}</span>`}).join('');
-    return `<div class="pos"><div class="pt"><b>${esc(p.coin)}</b><span class="tag ${lg?'long':'short'}">${lg?'Long':'Short'} ${esc(p.leverage?.value??'')}x</span><span class="pnl ${pnl>=0?'up':'dn'}">${fUsd(pnl,true)} · ${fPct(roe,true)}</span></div>
-      <div class="pg"><span>Größe<b>${fSz(Math.abs(szi),d)}</b></span><span>Einstieg<b>${fPx(num(p.entryPx))}</b></span><span>Liq.<b class="c-liq">${fPx(num(p.liquidationPx))}</b></span><span>Margin<b>${fUsd(num(p.marginUsed))}</b></span></div>
-      <div class="po">${trig||'<span>keine SL/TP-Orders</span>'}</div>
-      <div class="pa"><button data-close-pos="${esc(p.coin)}">Schließen</button></div></div>`}).join('');
-}
-let raf=0;
-function schedule(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;update()})}
-function update(){const o=calc();st.o=o;renderTicket(o);renderRisk(o);renderGo(o);renderLines(o)}
-function renderAll(){renderCoins();renderIvs();setStatus();renderQuote();update();renderPositions()}
-
-/* ---------- Chart ---------- */
 let chart=null,series=null;const lines={};
 function initChart(){
   if(chart||!window.LightweightCharts)return;
@@ -597,169 +451,55 @@ const send=o=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(o))};
 function wsSub(){for(const s of subs)send({method:'unsubscribe',subscription:s});subs=[{type:'candle',coin:S.ui.coin,interval:S.ui.iv},{type:'activeAssetCtx',coin:S.ui.coin}];for(const s of subs)send({method:'subscribe',subscription:s})}
 function wsConnect(){
   if(!st.online||ws)return;
-  let me;try{me=ws=new WebSocket(net().ws)}catch(e){ws=null;return}
-  me.onopen=()=>{subs=[];wsSub();send({method:'subscribe',subscription:{type:'allMids'}});wsPing=setInterval(()=>send({method:'ping'}),45000);if(wsOpened)loadCandles();wsOpened=true;setStatus()};
+  let me;try{me=ws=new WebSocket(WSURL)}catch(e){ws=null;return}
+  me.onopen=()=>{subs=[];wsSub();wsPing=setInterval(()=>send({method:'ping'}),45000);if(wsOpened)loadCandles();wsOpened=true;setStatus()};
   me.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(_){return}const d=m.data;if(!d)return;
     if(m.channel==='candle'){if(d.s===S.ui.coin&&d.i===S.ui.iv&&series)try{series.update(bar(d))}catch(_){}}
-    else if(m.channel==='activeAssetCtx'){st.ctx[d.coin]=d.ctx;if(d.coin===S.ui.coin){renderQuote();schedule()}}
-    else if(m.channel==='allMids')st.mids=d.mids||st.mids};
+    else if(m.channel==='activeAssetCtx'){st.ctx[d.coin]=d.ctx;if(d.coin===S.ui.coin){renderQuote();schedule()}}};
   me.onclose=()=>{clearInterval(wsPing);if(ws===me){ws=null;setStatus();setTimeout(wsConnect,3000)}};
-}
-function wsDrop(){if(ws){const o=ws;ws=null;subs=[];try{o.close()}catch(_){}}}
-
-/* ---------- Konto ---------- */
-let polling=false;
-async function pollAcct(){
-  const user=S.set.addr;if(!st.online||!user||polling)return;polling=true;
-  try{
-    const [ch,oo,sp]=await Promise.all([info({type:'clearinghouseState',user}),info({type:'frontendOpenOrders',user}).catch(()=>[]),info({type:'spotClearinghouseState',user}).catch(()=>null)]);
-    let avail=num(ch.withdrawable),equity=num(ch.marginSummary?.accountValue),src='perps';
-    const u=sp?.balances?.find(b=>b.coin==='USDC'),spotFree=u?num(u.total)-num(u.hold):0;
-    if(!(equity>0.009)&&spotFree>0){avail=spotFree;equity=num(u.total);src='spot'}
-    st.acct={avail:avail||0,equity:equity||0,src,positions:(ch.assetPositions||[]).map(p=>p.position).filter(p=>num(p.szi)!==0)};
-    st.orders=Array.isArray(oo)?oo:[];
-  }catch(e){}
-  polling=false;renderPositions();schedule();
-}
-
-/* ---------- Order ---------- */
-function trig(o,px,kind,sz){const buy=!o.long;return{a:o.m.idx,b:buy,p:Core.wire(Core.roundPx(px*(buy?1.1:0.9),o.m.szDec)),s:Core.wire(sz),r:true,t:{trigger:{isMarket:true,triggerPx:Core.wire(px),tpsl:kind}}}}
-function openConfirm(o){
-  st.plan=o;
-  const lim=Core.roundPx(o.P*(1+o.sd*num(S.set.slip)/100),o.m.szDec);
-  const rows=[['Markt',`${esc(o.c)}-PERP · <span class="${o.long?'up':'dn'}">${o.long?'Long':'Short'}</span>`],['Hebel',`${o.L}x isoliert`],['Margin',fUsd(o.mg)],
-    ['Positionsgröße',`${fUsd(o.N)}<small>${fSz(o.sz,o.m.szDec)} ${esc(o.c)}</small>`],['Einstieg',`≈ ${fPx(o.P)}<small>${o.long?'max.':'min.'} ${fPx(lim)} (Slippage)</small>`],
-    ['<i class="dot" style="--c:var(--liq)"></i>Liquidierung',`<span class="c-liq">${fPx(o.liq)}</span>`],['<i class="dot" style="--c:var(--short)"></i>Stop Loss',`${fPx(o.sl)}<small>${fUsd(-o.loss)}</small>`],
-    ...(o.tpSz>0?[[`<i class="dot" style="--c:var(--long)"></i>Take Profit · ${esc(S.rules.tpShare)}%`,`${fPx(o.tp)}<small>${fUsd(o.gTp,true)}</small>`]]:[]),
-    ['<i class="dot" style="--c:var(--ziel)"></i>Ziel',`${fPx(o.ziel)}<small>${fUsd(o.gZiel,true)}</small>`]];
-  $('cfRows').innerHTML=rows.map(([a,b])=>`<div class="row"><span>${a}</span><b>${b}</b></div>`).join('');
-  $('cfNet').textContent=net().name;
-  $('cfWarn').hidden=!o.warn.length;$('cfWarn').innerHTML=o.warn.map(t=>`<p>${t}</p>`).join('');
-  $('steps').innerHTML='';
-  const b=$('cfGo');b.className='go '+(o.long?'long':'short');b.disabled=false;b.textContent=`${o.long?'Long':'Short'} jetzt eröffnen`;b.onclick=()=>execute(st.plan);
-  openSheet('cfSheet');
-}
-async function execute(o){
-  if(st.busy)return;st.busy=true;
-  const b=$('cfGo'),steps=$('steps');b.disabled=true;b.className='go';b.textContent='Wird gesendet…';
-  const step=t=>{const li=document.createElement('li');li.className='run';li.textContent=t;steps.appendChild(li);return{ok:x=>{li.className='ok';if(x)li.textContent=x},err:x=>{li.className='err';li.textContent=x}}};
-  let s=null,done=false;
-  try{
-    if(o.m.idx==null)throw new Error('Coin nicht in den Hyperliquid-Daten gefunden.');
-    s=step(`Hebel auf ${o.L}x isoliert setzen`);
-    await exchange({type:'updateLeverage',asset:o.m.idx,isCross:false,leverage:o.L});s.ok();
-    const P=price()||o.P,lim=Core.roundPx(P*(1+o.sd*num(S.set.slip)/100),o.m.szDec);
-    s=step('Order mit Stop Loss und Ziel senden');
-    const res=await exchange({type:'order',orders:[{a:o.m.idx,b:o.long,p:Core.wire(lim),s:Core.wire(o.sz),r:false,t:{limit:{tif:'Ioc'}}},trig(o,o.ziel,'tp',o.sz),trig(o,o.sl,'sl',o.sz)],grouping:'normalTpsl'});
-    const sts=res?.data?.statuses||[],e0=sts[0]||{};
-    if(e0.error)throw new Error(e0.error);
-    const f=e0.filled;if(!f)throw new Error('Nicht sofort gefüllt: '+JSON.stringify(e0));
-    s.ok(`Gefüllt: ${fSz(num(f.totalSz),o.m.szDec)} ${o.c} zu Ø ${fPx(num(f.avgPx))} · SL und Ziel aktiv`);
-    const ce=sts.slice(1).map(x=>x&&x.error).filter(Boolean);
-    if(ce.length)step('').err('Achtung – Position ist offen, aber SL/Ziel meldet: '+ce.join(' · '));
-    if(o.tpSz>0){
-      s=step(`Take Profit (${S.rules.tpShare}%) setzen`);
-      const tsz=Math.min(o.tpSz,Core.floorSz(num(f.totalSz)*num(S.rules.tpShare)/100,o.m.szDec));
-      if(tsz*o.tp<10)s.err('Teil-TP unter $10 – übersprungen');
-      else{const r2=await exchange({type:'order',orders:[trig(o,o.tp,'tp',tsz)],grouping:'na'});const e2=r2?.data?.statuses?.[0];if(e2&&e2.error)throw new Error(e2.error);s.ok()}
-    }
-    done=true;
-  }catch(e){if(s)s.err(String(e.message||e));else step('').err(String(e.message||e))}
-  st.busy=false;b.disabled=false;b.textContent=done?'Fertig – schließen':'Schließen';b.onclick=closeSheets;
-  pollAcct();
-}
-async function closePos(p){
-  const m=st.meta[p.coin];if(!m)throw new Error('Coin unbekannt');
-  const szi=num(p.szi),buy=szi<0,ref=num(st.mids[p.coin])||num(st.ctx[p.coin]?.markPx)||num(p.entryPx);
-  const px=Core.roundPx(ref*(1+(buy?1:-1)*Math.max(num(S.set.slip)||1,1)/100),m.szDec);
-  const r=await exchange({type:'order',orders:[{a:m.idx,b:buy,p:Core.wire(px),s:Core.wire(Math.abs(szi)),r:true,t:{limit:{tif:'Ioc'}}}],grouping:'na'});
-  const e=r?.data?.statuses?.[0];if(e&&e.error)throw new Error(e.error);
-  const cancels=st.orders.filter(x=>x.coin===p.coin).map(x=>({a:m.idx,o:x.oid}));
-  if(cancels.length)try{await exchange({type:'cancel',cancels})}catch(_){}
-}
-
-/* ---------- Sheets & Einstellungen ---------- */
-function openSheet(id){if(id==='setSheet')fillSettings();$('scrim').classList.add('on');$(id).classList.add('on');$(id).setAttribute('aria-hidden','false')}
-function closeSheets(){if(st.busy)return;$('scrim').classList.remove('on');document.querySelectorAll('.sheet').forEach(s=>{s.classList.remove('on');s.setAttribute('aria-hidden','true')})}
-let tmpNet='main',agT=0;
-const renderNet=()=>document.querySelectorAll('#netSeg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.n===tmpNet));
-function hint(t,c){const el=$('agentInfo');el.className='hint'+(c?' '+c:'');el.textContent=t}
-function fillSettings(){tmpNet=S.set.net;renderNet();$('fAddr').value=S.set.addr;$('fKey').value=S.set.key;$('fSlip').value=S.set.slip;$('fFee').value=S.set.fee;$('fCoins').value=S.set.coins;agentCheck()}
-async function agentCheck(){
-  const k=$('fKey').value.trim();
-  if(!k)return hint('Ohne Key zeigt die App Kurse, Konto und Rechnung – handeln kann sie dann nicht.');
-  if(!window.ethers)return hint('Signatur-Bibliothek nicht geladen.','bad');
-  let a;try{a=new ethers.Wallet(k.startsWith('0x')?k:'0x'+k).address}catch(e){return hint('Das ist kein gültiger Private Key.','bad')}
-  hint('API-Wallet: '+short(a));
-  const user=$('fAddr').value.trim();if(!st.online||!/^0x[0-9a-fA-F]{40}$/.test(user)||tmpNet!==S.set.net)return;
-  try{
-    const list=await info({type:'extraAgents',user});const f=(Array.isArray(list)?list:[]).find(x=>String(x.address).toLowerCase()===a.toLowerCase());
-    if(f)hint(`✓ API-Wallet ${short(a)} ist für diese Adresse freigegeben${f.name?' ('+f.name+')':''}${f.validUntil?' · gültig bis '+new Date(f.validUntil).toLocaleDateString('de-DE'):''}`,'ok');
-    else hint(`API-Wallet ${short(a)} ist für diese Adresse auf ${net().name} nicht freigegeben – Schritt 2 unten.`,'bad');
-  }catch(e){}
-}
-function saveSettings(){
-  const addr=$('fAddr').value.trim();let key=$('fKey').value.trim();
-  if(addr&&!/^0x[0-9a-fA-F]{40}$/.test(addr))return hint('Die Wallet-Adresse muss mit 0x beginnen und 40 Hex-Zeichen haben.','bad');
-  if(key&&!/^(0x)?[0-9a-fA-F]{64}$/.test(key))return hint('Der Private Key muss 64 Hex-Zeichen haben.','bad');
-  if(key&&!key.startsWith('0x'))key='0x'+key;
-  const netChanged=tmpNet!==S.set.net,sl=num($('fSlip').value),fe=num($('fFee').value);
-  Object.assign(S.set,{addr,key,net:tmpNet,slip:sl>0&&sl<=10?sl:1,fee:fe>=0&&fe<1?fe:0.045,coins:$('fCoins').value.trim()||DEF.set.coins});
-  if(!coinList().includes(S.ui.coin))S.ui.coin=coinList()[0];
-  save();st.acct=null;st.orders=[];st.busy=false;closeSheets();
-  if(netChanged){wsDrop();connect()}else{renderAll();if(st.online){loadCandles();wsSub();pollAcct()}}
 }
 
 /* ---------- Events ---------- */
 function setMargin(v){S.ui.margin=String(v);save();$('margin').value=S.ui.margin;update()}
 function setLev(v){S.ui.lev[S.ui.coin]=v;save();update()}
 function selectCoin(c){if(c===S.ui.coin)return;S.ui.coin=c;save();renderCoins();renderQuote();update();applyPriceFormat();if(st.online){series&&series.setData([]);loadCandles();wsSub()}}
+function openSheet(){$('fCoins').value=S.set.coins;$('fFee').value=S.set.fee;$('scrim').classList.add('on');$('setSheet').classList.add('on');$('setSheet').setAttribute('aria-hidden','false')}
+function closeSheet(){$('scrim').classList.remove('on');$('setSheet').classList.remove('on');$('setSheet').setAttribute('aria-hidden','true')}
 $('coins').onclick=e=>{const b=e.target.closest('.coin');if(b)selectCoin(b.dataset.c)};
 $('ivs').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.ui.iv=b.dataset.iv;save();renderIvs();if(st.online){loadCandles();wsSub()}};
 $('side').onclick=e=>{const b=e.target.closest('button');if(b){S.ui.side=b.dataset.s;save();update()}};
 $('margin').oninput=e=>{const v=e.target.value.replace(/[^\d.,]/g,'');if(v!==e.target.value)e.target.value=v;S.ui.margin=v;save();sizeAmt();schedule()};
-$('pcts').onclick=e=>{const b=e.target.closest('button'),bb=bal();if(b&&bb)setMargin(Math.floor(bb.avail*b.dataset.p)/100)};
+$('balIn').oninput=e=>{S.set.bal=e.target.value.replace(/[^\d.,]/g,'');save();schedule()};
+$('pcts').onclick=e=>{const b=e.target.closest('button'),eq=balance();if(b&&eq>0)setMargin(Math.floor(eq*b.dataset.p)/100)};
 $('lev').oninput=e=>setLev(+e.target.value);
 $('levchips').onclick=e=>{const b=e.target.closest('button');if(b)setLev(+b.dataset.l)};
 $('slmode').onclick=e=>{const b=e.target.closest('button');if(b){S.rules.mode=b.dataset.m;save();update()}};
 for(const k of ['slPct','riskPct','tpR','tpShare','zielR'])$(k).oninput=e=>{if(e.target.readOnly)return;const v=num(e.target.value);if(v>=0){S.rules[k]=k==='tpShare'?Math.min(100,v):v;save();schedule()}};
-$('enforce').onchange=e=>{S.rules.enforce=e.target.checked;save();update()};
 $('warn').onclick=e=>{const b=e.target.closest('[data-fix]');if(b)st.o.fix[+b.dataset.fix]?.f()};
 $('manualPx').oninput=e=>{S.set.px[S.ui.coin]=e.target.value;save();$('px').textContent=fPx(price());schedule()};
-$('balIn').oninput=e=>{S.set.bal=e.target.value;save();schedule()};
-$('go').onclick=()=>{const o=st.o;if(!st.online)return;if(!S.set.key)return openSheet('setSheet');if(o.block||!(o.mg>0))return;openConfirm(o)};
 $('stat').onclick=()=>{if(!st.online)connect()};
-$('openSet').onclick=()=>openSheet('setSheet');
-$('setSave').onclick=saveSettings;
-$('netSeg').onclick=e=>{const b=e.target.closest('button');if(b){tmpNet=b.dataset.n;renderNet();agentCheck()}};
-$('fKey').oninput=$('fAddr').oninput=()=>{clearTimeout(agT);agT=setTimeout(agentCheck,450)};
-$('delKey').onclick=()=>{S.set.key='';save();$('fKey').value='';hint('Key gelöscht.');update()};
-$('scrim').onclick=closeSheets;
-document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheets);
-document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheets()});
-$('posList').onclick=async e=>{
-  const b=e.target.closest('[data-close-pos]');if(!b||b.disabled)return;
-  if(!S.set.key)return openSheet('setSheet');
-  if(!b.classList.contains('arm')){b.classList.add('arm');b.textContent='Wirklich zum Marktpreis schließen?';setTimeout(()=>{if(b.isConnected&&!b.disabled){b.classList.remove('arm');b.textContent='Schließen'}},4000);return}
-  const p=st.acct?.positions?.find(x=>x.coin===b.dataset.closePos);if(!p)return;
-  b.disabled=true;b.textContent='Schließe…';
-  try{await closePos(p);toast(p.coin+'-Position geschlossen')}catch(err){toast('Fehler: '+(err.message||err))}
-  pollAcct();
+$('openSet').onclick=openSheet;
+$('scrim').onclick=closeSheet;
+document.querySelector('[data-close]').onclick=closeSheet;
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeSheet()});
+$('setSave').onclick=()=>{
+  const fe=num($('fFee').value);S.set.fee=fe>=0&&fe<1?fe:0.045;S.set.coins=$('fCoins').value.trim()||DEF.set.coins;
+  if(!coinList().includes(S.ui.coin))S.ui.coin=coinList()[0];
+  save();closeSheet();renderAll();applyPriceFormat();if(st.online){loadCandles();wsSub()}
 };
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&st.online){pollAcct();if(ws)loadCandles();else wsConnect()}});
-setInterval(()=>{if(st.online&&S.set.addr&&!document.hidden)pollAcct()},8000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&st.online){if(ws)loadCandles();else wsConnect()}});
 setInterval(async()=>{if(!st.online||document.hidden)return;try{const [mt,cx]=await info({type:'metaAndAssetCtxs'});mt.universe.forEach((u,i)=>{if(u.name!==S.ui.coin)st.ctx[u.name]=cx[i]})}catch(e){}},30000);
 
 /* ---------- Start ---------- */
 async function connect(){
-  st.online=false;setStatus();$('stat').dataset.s='wait';$('stat').querySelector('b').textContent='Verbinde…';
+  st.online=false;$('stat').dataset.s='wait';$('stat').querySelector('b').textContent='Verbinde…';
   try{
     const [meta,ctxs]=await info({type:'metaAndAssetCtxs'});
-    st.meta={};st.ctx={};meta.universe.forEach((u,i)=>{st.meta[u.name]={idx:i,maxLev:u.maxLeverage,szDec:u.szDecimals};st.ctx[u.name]=ctxs[i]});
+    st.meta={};st.ctx={};meta.universe.forEach((u,i)=>{st.meta[u.name]={maxLev:u.maxLeverage,szDec:u.szDecimals};st.ctx[u.name]=ctxs[i]});
     st.online=true;
   }catch(e){st.online=false}
   renderAll();applyPriceFormat();
-  if(st.online){chartMsg('');loadCandles();wsConnect();pollAcct()}
+  if(st.online){chartMsg('');loadCandles();wsConnect()}
   else chartMsg(series?'Kein Live-Chart: Hyperliquid ist von hier aus nicht erreichbar. Der Rechner funktioniert trotzdem – Preis oben eintragen.':'Offline – Preis oben eintragen, der Rechner funktioniert trotzdem.');
 }
 initChart();renderAll();connect();
